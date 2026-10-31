@@ -1,13 +1,29 @@
 package se.kth.journal.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name = "locations")
 public class Location {
-    Long id;
-    String name;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
 
     @ManyToOne
+    @JoinColumn(name = "organization_id")
     Organization organization;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public Organization getOrganization() {
+        return organization;
+    }
 }

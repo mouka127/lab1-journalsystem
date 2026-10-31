@@ -1,23 +1,31 @@
 package se.kth.journal.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "conditions")
 public class Condition {
-    Long id;
-    String name;
-    String code;
-    LocalDate diagnosedAt;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private String text;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDate diagnosedAt;
 
     @ManyToOne
+    @JoinColumn(name = "patient_id")
     Patient patient;
 
     @ManyToOne
+    @JoinColumn(name = "encounter_id")
     Encounter encounter;
 
     @ManyToOne
+    @JoinColumn(name = "practitioner_id")
     Practitioner practitioner;
 }

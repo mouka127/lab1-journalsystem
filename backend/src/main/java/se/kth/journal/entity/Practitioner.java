@@ -1,18 +1,19 @@
 package se.kth.journal.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.*;
 
 @Entity
+@Table(name = "practitioners")
 public class Practitioner {
-    Long id;
-    String firstName;
-    String lastName;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @OneToOne
-    User user;
+    @JoinColumn(name = "user_id", unique = true)
+    private User user;
 
     @ManyToOne
+    @JoinColumn(name = "organization_id", unique = true)
     Organization organization;
 }
