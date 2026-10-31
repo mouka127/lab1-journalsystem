@@ -14,6 +14,18 @@ public class Practitioner {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "organization_id", unique = true)
-    Organization organization;
+    @JoinColumn(name = "organization_id")
+    private Organization organization;
+
+    public Long getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public Organization getOrganization() {
+        return organization;
+    }
 }

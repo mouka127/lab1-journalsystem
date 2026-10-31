@@ -18,16 +18,40 @@ public class Encounter {
 
     @ManyToOne
     @JoinColumn(name = "patient_id")
-    Patient patient;
+    private Patient patient;
 
     @ManyToOne
     @JoinColumn(name = "practitioner_id")
-    Practitioner practitioner;
+    private Practitioner practitioner;
 
     @ManyToOne
     @JoinColumn(name = "location_id")
-    Location location;
+    private Location location;
 
     @OneToMany(mappedBy = "encounter")
     private List<Observation> observations;
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public Practitioner getPractitioner() {
+        return practitioner;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public List<Observation> getObservations() {
+        return observations;
+    }
 }

@@ -16,9 +16,29 @@ public class Message {
 
     @ManyToOne
     @JoinColumn(name = "sender_id")
-    User sender;
+    private User sender;
 
     @ManyToOne
     @JoinColumn(name = "recipient_id")
-    User recipient;
+    private User recipient;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public LocalDateTime getSentAt() {
+        return sentAt;
+    }
+
+    public User getSender() {
+        return sender;
+    }
+
+    public User getRecipient() {
+        return recipient;
+    }
 }

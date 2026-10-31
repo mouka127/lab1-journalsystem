@@ -24,4 +24,24 @@ public class Observation {
     @ManyToOne
     @JoinColumn(name = "practitioner_id")
     private Practitioner practitioner;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Encounter getEncounter() {
+        return encounter;
+    }
+
+    public Patient getPatient() {
+        return patient;
+    }
+
+    public Practitioner getPractitioner() {
+        return practitioner;
+    }
 }

@@ -23,4 +23,24 @@ public class Patient {
 
     @OneToMany(mappedBy = "patient")
     private List<Encounter> encounters;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getPersonalNumber() {
+        return personalNumber;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public List<Condition> getConditions() {
+        return conditions;
+    }
+
+    public List<Encounter> getEncounters() {
+        return encounters;
+    }
 }

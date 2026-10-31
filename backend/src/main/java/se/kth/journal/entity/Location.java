@@ -13,7 +13,7 @@ public class Location {
 
     @ManyToOne
     @JoinColumn(name = "organization_id")
-    Organization organization;
+    private Organization organization;
 
     public Long getId() {
         return id;
