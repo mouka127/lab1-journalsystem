@@ -26,7 +26,7 @@ public class PractitionerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(practitionerService.createObservation(dto));
     }
 
-    @PostMapping("/condition/new")
+    @PostMapping("/conditions/new")
     public ResponseEntity<Integer> createCondition(@RequestBody CreateConditionDTO dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(practitionerService.createCondition(dto));
     }

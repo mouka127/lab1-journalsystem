@@ -27,7 +27,7 @@ public class UserService {
         }
 
         User user = new User();
-        user.setUserName(dto.getUsername());
+        user.setUsername(dto.getUsername());
         user.setPassword(dto.getPassword());
         user.setEmail(dto.getEmail());
         user.setFirstName(dto.getFirstName());
@@ -60,7 +60,7 @@ public class UserService {
 
         LoginDTO login = new LoginDTO();
         login.setUserId(user.getId());
-        login.setUsername(user.getUserName());
+        login.setUsername(user.getUsername());
         login.setEmail(user.getEmail());
         login.setFirstName(user.getFirstName());
         login.setLastName(user.getLastName());
