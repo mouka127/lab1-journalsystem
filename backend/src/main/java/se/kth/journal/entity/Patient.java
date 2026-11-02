@@ -1,15 +1,21 @@
 package se.kth.journal.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Entity
+@Data
 @Table(name ="patients")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Patient {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
     @Column(unique = true, nullable = false)
     private String personalNumber;
@@ -23,24 +29,4 @@ public class Patient {
 
     @OneToMany(mappedBy = "patient")
     private List<Encounter> encounters;
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getPersonalNumber() {
-        return personalNumber;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public List<Condition> getConditions() {
-        return conditions;
-    }
-
-    public List<Encounter> getEncounters() {
-        return encounters;
-    }
 }

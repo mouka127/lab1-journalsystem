@@ -1,31 +1,23 @@
 package se.kth.journal.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
+@Data
 @Table(name = "practitioners")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Practitioner {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
+
+    private String title;
 
     @OneToOne
     @JoinColumn(name = "user_id", unique = true)
     private User user;
-
-    @ManyToOne
-    @JoinColumn(name = "organization_id")
-    private Organization organization;
-
-    public Long getId() {
-        return id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public Organization getOrganization() {
-        return organization;
-    }
 }
