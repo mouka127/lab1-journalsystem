@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { createEncounter, createObservation, createCondition } from '../api';
 
-export default function DoctorPage(props) {
-    const user = props.user;
-
+export default function DoctorPage({user, onLogout}) {
     const [patientId, setPatientId] = useState('');
     const [encounterId, setEncounterId] = useState('');
     const [location, setLocation] = useState('');
@@ -76,7 +74,7 @@ export default function DoctorPage(props) {
     }
 
     function logout() {
-        props.onLogout();
+        onLogout();
     }
 
     return (

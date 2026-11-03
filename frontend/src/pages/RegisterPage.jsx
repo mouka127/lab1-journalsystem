@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createUser } from '../api';
 
-export default function RegisterPage(props) {
+export default function RegisterPage({goLogin}) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
@@ -45,7 +45,7 @@ export default function RegisterPage(props) {
     }
 
     function goToLogin() {
-        props.goLogin();
+        goLogin();
     }
 
     return (

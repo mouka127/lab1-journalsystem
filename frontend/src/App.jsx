@@ -5,7 +5,11 @@ import DoctorPage from './pages/DoctorPage';
 
 export default function App() {
   const saved = localStorage.getItem('user');
-  const startUser = saved ? JSON.parse(saved) : null;
+
+  let startUser = null;
+  if (saved !== null) {
+    startUser = JSON.parse(saved);
+  }
 
   const [user, setUser] = useState(startUser);
   const [page, setPage] = useState(startUser ? 'home' : 'login');

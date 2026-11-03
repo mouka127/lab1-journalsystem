@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { login } from '../api';
 
-export default function LoginPage(props) {
+export default function LoginPage({onLogin, goRegister}) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -23,14 +23,14 @@ export default function LoginPage(props) {
                 username: username,
                 password: password,
             });
-            props.onLogin(user);
+            onLogin(user);
         } catch (err) {
             setError('Fel användarnamn eller lösenord');
         }
     }
 
     function goToRegister() {
-        props.goRegister();
+        goRegister();
     }
 
     return (
