@@ -1,54 +1,92 @@
 import { useState } from 'react';
 import { createUser } from '../api';
 
-export default function RegisterPage({ goLogin }) {
-    const [form, setForm] = useState({
-        username: '', password: '', email: '',
-        firstName: '', lastName: '', role: 'PATIENT',
-        title: '', personalNumber: '',
-    });
+export default function RegisterPage(props) {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [email, setEmail] = useState('');
+    const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [role, setRole] = useState('PATIENT');
+    const [title, setTitle] = useState('');
+    const [personalNumber, setPersonalNumber] = useState('');
     const [message, setMessage] = useState('');
 
-    function update(field, value) {
-        setForm((prev) => ({ ...prev, [field]: value }));
-    }
+    function onUsernameChange(e) { setUsername(e.target.value); }
+    function onPasswordChange(e) { setPassword(e.target.value); }
+    function onEmailChange(e) { setEmail(e.target.value); }
+    function onFirstNameChange(e) { setFirstName(e.target.value); }
+    function onLastNameChange(e) { setLastName(e.target.value); }
+    function onRoleChange(e) { setRole(e.target.value); }
+    function onTitleChange(e) { setTitle(e.target.value); }
+    function onPersonalNumberChange(e) { setPersonalNumber(e.target.value); }
 
     async function handleSubmit(e) {
         e.preventDefault();
         setMessage('');
+
+        const body = {
+            username: username,
+            password: password,
+            email: email,
+            firstName: firstName,
+            lastName: lastName,
+            role: role,
+            title: title,
+            personalNumber: personalNumber,
+        };
+
         try {
-            const id = await createUser(form);
-            setMessage(`Skapad! userId=${id}`);
-        } catch {
+            const id = await createUser(body);
+            setMessage('Skapad! userId=' + id);
+        } catch (err) {
             setMessage('Kunde inte skapa användare');
         }
+    }
+
+    function goToLogin() {
+        props.goLogin();
     }
 
     return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Skapa konto</h1>
-            <input placeholder="Användarnamn" value={form.username} onChange={(e) => update('username', e.target.value)} />
-            <input type="password" placeholder="Lösenord" value={form.password} onChange={(e) => update('password', e.target.value)} />
-            <input placeholder="Email" value={form.email} onChange={(e) => update('email', e.target.value)} />
-            <input placeholder="Förnamn" value={form.firstName} onChange={(e) => update('firstName', e.target.value)} />
-            <input placeholder="Efternamn" value={form.lastName} onChange={(e) => update('lastName', e.target.value)} />
 
-            <select value={form.role} onChange={(e) => update('role', e.target.value)}>
+            <input placeholder="Användarnamn" value={username} onChange={onUsernameChange} />
+            <input type="password" placeholder="Lösenord" value={password} onChange={onPasswordChange} />
+            <input placeholder="Email" value={email} onChange={onEmailChange} />
+            <input placeholder="Förnamn" value={firstName} onChange={onFirstNameChange} />
+            <input placeholder="Efternamn" value={lastName} onChange={onLastNameChange} />
+
+            <select value={role} onChange={onRoleChange}>
                 <option value="PATIENT">Patient</option>
                 <option value="DOCTOR">Läkare</option>
                 <option value="STAFF">Personal</option>
             </select>
 
-            {form.role === 'PATIENT' && (
-                <input placeholder="Personnummer" value={form.personalNumber} onChange={(e) => update('personalNumber', e.target.value)} />
+            {role === 'PATIENT' && (
+                <input
+                    placeholder="Personnummer"
+                    value={personalNumber}
+                    onChange={onPersonalNumberChange}
+                />
             )}
-            {(form.role === 'DOCTOR' || form.role === 'STAFF') && (
-                <input placeholder="Titel" value={form.title} onChange={(e) => update('title', e.target.value)} />
+
+            {(role === 'DOCTOR' || role === 'STAFF') && (
+                <input
+                    placeholder="Titel"
+                    value={title}
+                    onChange={onTitleChange}
+                />
             )}
 
             <button type="submit">Skapa</button>
-            {message && <p>{message}</p>}
-            <button className="Till login" type="button" onClick={goLogin}>Till login</button>
+
+            {message !== '' && <p className="info">{message}</p>}
+
+            <button type="button" className="secondary" onClick={goToLogin}>
+                Till login
+            </button>
         </form>
     );
 }

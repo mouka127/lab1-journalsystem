@@ -9,7 +9,9 @@
   --danger: #b42318;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -39,7 +41,9 @@ body {
   width: min(720px, 100%);
 }
 
-h1, h2 { margin: 0 0 0.25rem; }
+h1, h2 {
+  margin: 0 0 0.25rem;
+}
 
 label {
   display: grid;
@@ -60,7 +64,10 @@ input, select, textarea {
   background: #fff;
 }
 
-textarea { min-height: 90px; resize: vertical; }
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
 
 button {
   border: 0;
@@ -71,7 +78,9 @@ button {
   cursor: pointer;
 }
 
-button:hover { background: var(--accent-hover); }
+button:hover {
+  background: var(--accent-hover);
+}
 
 button.secondary {
   background: transparent;
@@ -79,8 +88,24 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-.error { color: var(--danger); margin: 0; }
-.info { color: var(--muted); margin: 0; }
+.error {
+  color: var(--danger);
+  margin: 0;
+}
 
-.stack { display: grid; gap: 1rem; }
-.row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+.info {
+  color: var(--muted);
+  margin: 0;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}

@@ -4,11 +4,11 @@ import RegisterPage from './pages/RegisterPage';
 import DoctorPage from './pages/DoctorPage';
 
 export default function App() {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [page, setPage] = useState(user ? 'home' : 'login');
+  const saved = localStorage.getItem('user');
+  const startUser = saved ? JSON.parse(saved) : null;
+
+  const [user, setUser] = useState(startUser);
+  const [page, setPage] = useState(startUser ? 'home' : 'login');
 
   function handleLogin(loginDto) {
     localStorage.setItem('user', JSON.stringify(loginDto));
@@ -22,11 +22,20 @@ export default function App() {
     setPage('login');
   }
 
-  if (page === 'login') {
-    return <LoginPage onLogin={handleLogin} goRegister={() => setPage('register')} />;
+  function goToRegister() {
+    setPage('register');
   }
+
+  function goToLogin() {
+    setPage('login');
+  }
+
+  if (page === 'login') {
+    return <LoginPage onLogin={handleLogin} goRegister={goToRegister} />;
+  }
+
   if (page === 'register') {
-    return <RegisterPage goLogin={() => setPage('login')} />;
+    return <RegisterPage goLogin={goToLogin} />;
   }
 
   if (user.role === 'DOCTOR' || user.role === 'STAFF') {
@@ -36,7 +45,10 @@ export default function App() {
   return (
       <div className="card">
         <h1>Hej {user.firstName} (patient)</h1>
-        <button onClick={logout}>Logga ut</button>
+        <p>Patientvy kommer senare.</p>
+        <button type="button" className="secondary" onClick={logout}>
+          Logga ut
+        </button>
       </div>
   );
 }

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { createEncounter, createObservation, createCondition } from '../api';
 
-export default function DoctorPage({ user, onLogout }) {
+export default function DoctorPage(props) {
+    const user = props.user;
+
     const [patientId, setPatientId] = useState('');
     const [encounterId, setEncounterId] = useState('');
     const [location, setLocation] = useState('');
@@ -13,68 +15,104 @@ export default function DoctorPage({ user, onLogout }) {
 
     const practitionerId = user.practitionerId;
 
+    function onPatientIdChange(e) { setPatientId(e.target.value); }
+    function onEncounterIdChange(e) { setEncounterId(e.target.value); }
+    function onLocationChange(e) { setLocation(e.target.value); }
+    function onOrganizationChange(e) { setOrganization(e.target.value); }
+    function onNoteChange(e) { setNote(e.target.value); }
+    function onDiagNameChange(e) { setDiagName(e.target.value); }
+    function onDiagTextChange(e) { setDiagText(e.target.value); }
+
     async function handleEncounter(e) {
         e.preventDefault();
-        const id = await createEncounter({
-            patientId: Number(patientId),
-            practitionerId,
-            location,
-            organization,
-        });
-        setEncounterId(String(id));
-        setInfo(`Encounter skapad: ${id}`);
+        setInfo('');
+
+        try {
+            const id = await createEncounter({
+                patientId: Number(patientId),
+                practitionerId: practitionerId,
+                location: location,
+                organization: organization,
+            });
+            setEncounterId(String(id));
+            setInfo('Encounter skapad: ' + id);
+        } catch (err) {
+            setInfo('Kunde inte skapa encounter');
+        }
     }
 
     async function handleObservation(e) {
         e.preventDefault();
-        const id = await createObservation({
-            text: note,
-            encounterId: Number(encounterId),
-            patientId: Number(patientId),
-            practitionerId,
-        });
-        setInfo(`Observation skapad: ${id}`);
+        setInfo('');
+
+        try {
+            const id = await createObservation({
+                text: note,
+                encounterId: Number(encounterId),
+                patientId: Number(patientId),
+                practitionerId: practitionerId,
+            });
+            setInfo('Observation skapad: ' + id);
+        } catch (err) {
+            setInfo('Kunde inte skapa notering');
+        }
     }
 
     async function handleCondition(e) {
         e.preventDefault();
-        const id = await createCondition({
-            name: diagName,
-            text: diagText,
-            patientId: Number(patientId),
-            practitionerId,
-        });
-        setInfo(`Diagnos skapad: ${id}`);
+        setInfo('');
+
+        try {
+            const id = await createCondition({
+                name: diagName,
+                text: diagText,
+                patientId: Number(patientId),
+                practitionerId: practitionerId,
+            });
+            setInfo('Diagnos skapad: ' + id);
+        } catch (err) {
+            setInfo('Kunde inte skapa diagnos');
+        }
+    }
+
+    function logout() {
+        props.onLogout();
     }
 
     return (
         <div className="card wide stack">
             <div className="row">
                 <h1>Hej {user.firstName} ({user.role})</h1>
-                <button className="secondary" onClick={onLogout}>Logga ut</button>
+                <button type="button" className="secondary" onClick={logout}>
+                    Logga ut
+                </button>
             </div>
-            {info && <p className="info">{info}</p>}
 
-            <label>Patient-id <input value={patientId} onChange={(e) => setPatientId(e.target.value)} /></label>
+            {info !== '' && <p className="info">{info}</p>}
+
+            <label>
+                Patient-id
+                <input value={patientId} onChange={onPatientIdChange} />
+            </label>
 
             <form onSubmit={handleEncounter}>
                 <h2>Ny encounter</h2>
-                <input placeholder="Location" value={location} onChange={(e) => setLocation(e.target.value)} />
-                <input placeholder="Organization" value={organization} onChange={(e) => setOrganization(e.target.value)} />
+                <input placeholder="Location" value={location} onChange={onLocationChange} />
+                <input placeholder="Organization" value={organization} onChange={onOrganizationChange} />
                 <button type="submit">Skapa encounter</button>
             </form>
 
             <form onSubmit={handleObservation}>
                 <h2>Ny notering</h2>
-                <input placeholder="Encounter-id" value={encounterId} onChange={(e) => setEncounterId(e.target.value)} />
-                <textarea value={note} onChange={(e) => setNote(e.target.value)} />
+                <input placeholder="Encounter-id" value={encounterId} onChange={onEncounterIdChange} />
+                <textarea value={note} onChange={onNoteChange} />
                 <button type="submit">Skapa notering</button>
             </form>
 
             <form onSubmit={handleCondition}>
                 <h2>Ny diagnos</h2>
-                <input placeholder="Namn" value={diagName} onChange={(e) => setDiagName(e.target.value)} />
-                <textarea value={diagText} onChange={(e) => setDiagText(e.target.value)} />
+                <input placeholder="Namn" value={diagName} onChange={onDiagNameChange} />
+                <textarea value={diagText} onChange={onDiagTextChange} />
                 <button type="submit">Skapa diagnos</button>
             </form>
         </div>

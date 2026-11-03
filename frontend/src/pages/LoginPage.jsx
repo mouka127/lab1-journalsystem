@@ -1,30 +1,62 @@
-import {useState} from 'react';
-import {login} from '../api';
+import { useState } from 'react';
+import { login } from '../api';
 
-export default function LoginPage({onLogin, goRegister}) {
+export default function LoginPage(props) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-    async function handleSubmit(e){
+    function onUsernameChange(e) {
+        setUsername(e.target.value);
+    }
+
+    function onPasswordChange(e) {
+        setPassword(e.target.value);
+    }
+
+    async function handleSubmit(e) {
         e.preventDefault();
         setError('');
+
         try {
-            const user = await login({username, password});
-            onLogin(user);
-        } catch {
+            const user = await login({
+                username: username,
+                password: password,
+            });
+            props.onLogin(user);
+        } catch (err) {
             setError('Fel användarnamn eller lösenord');
         }
     }
 
-    return(
+    function goToRegister() {
+        props.goRegister();
+    }
+
+    return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Logga in</h1>
-            <input placeholder="Användarnamn" value={username} onChange={(e) => setUsername(e.target.value)}/>
-            <input type="password" placeholder="Lösenord" value={password} onChange={(e) => setPassword(e.target.value)}/>
+
+            <input
+                placeholder="Användarnamn"
+                value={username}
+                onChange={onUsernameChange}
+            />
+
+            <input
+                type="password"
+                placeholder="Lösenord"
+                value={password}
+                onChange={onPasswordChange}
+            />
+
             <button type="submit">Logga in</button>
-            {error && <p className="error">{error}</p>}
-            <button type="button" className="secondary" onClick={goRegister}>Skapa Konto</button>
+
+            {error !== '' && <p className="error">{error}</p>}
+
+            <button type="button" className="secondary" onClick={goToRegister}>
+                Skapa konto
+            </button>
         </form>
     );
 }
