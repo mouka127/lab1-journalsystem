@@ -48,10 +48,12 @@ export default function DoctorPage({ user, onLogout }) {
     }
 
     return (
-        <div>
-            <h1>Hej {user.firstName} ({user.role})</h1>
-            <button onClick={onLogout}>Logga ut</button>
-            {info && <p>{info}</p>}
+        <div className="card wide stack">
+            <div className="row">
+                <h1>Hej {user.firstName} ({user.role})</h1>
+                <button className="secondary" onClick={onLogout}>Logga ut</button>
+            </div>
+            {info && <p className="info">{info}</p>}
 
             <label>Patient-id <input value={patientId} onChange={(e) => setPatientId(e.target.value)} /></label>
 

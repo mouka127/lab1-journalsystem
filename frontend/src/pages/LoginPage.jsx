@@ -18,13 +18,13 @@ export default function LoginPage({onLogin, goRegister}) {
     }
 
     return(
-        <form onSubmit={handleSubmit}>
+        <form className="card" onSubmit={handleSubmit}>
             <h1>Logga in</h1>
             <input placeholder="Användarnamn" value={username} onChange={(e) => setUsername(e.target.value)}/>
             <input type="password" placeholder="Lösenord" value={password} onChange={(e) => setPassword(e.target.value)}/>
             <button type="submit">Logga in</button>
-            {error && <p>{error}</p>}
-            <button type="button" onClick={goRegister}>Skapa Konto</button>
+            {error && <p className="error">{error}</p>}
+            <button type="button" className="secondary" onClick={goRegister}>Skapa Konto</button>
         </form>
     );
 }

@@ -34,9 +34,8 @@ export default function App() {
   }
 
   return (
-      <div>
+      <div className="card">
         <h1>Hej {user.firstName} (patient)</h1>
-        <p>Patientvy kommer senare.</p>
         <button onClick={logout}>Logga ut</button>
       </div>
   );

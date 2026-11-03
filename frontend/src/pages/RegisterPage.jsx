@@ -25,7 +25,7 @@ export default function RegisterPage({ goLogin }) {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form className="card" onSubmit={handleSubmit}>
             <h1>Skapa konto</h1>
             <input placeholder="Användarnamn" value={form.username} onChange={(e) => update('username', e.target.value)} />
             <input type="password" placeholder="Lösenord" value={form.password} onChange={(e) => update('password', e.target.value)} />
@@ -48,7 +48,7 @@ export default function RegisterPage({ goLogin }) {
 
             <button type="submit">Skapa</button>
             {message && <p>{message}</p>}
-            <button type="button" onClick={goLogin}>Till login</button>
+            <button className="Till login" type="button" onClick={goLogin}>Till login</button>
         </form>
     );
 }
