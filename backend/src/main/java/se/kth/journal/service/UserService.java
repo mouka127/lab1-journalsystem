@@ -3,22 +3,25 @@ package se.kth.journal.service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import se.kth.journal.dto.CreateUserDTO;
-import se.kth.journal.dto.LoginDTO;
-import se.kth.journal.dto.LoginRequestDTO;
-import se.kth.journal.entity.Patient;
-import se.kth.journal.entity.Practitioner;
-import se.kth.journal.entity.User;
-import se.kth.journal.repository.PatientRepository;
-import se.kth.journal.repository.PractitionerRepository;
-import se.kth.journal.repository.UserRepository;
+import se.kth.journal.dto.*;
+import se.kth.journal.entity.*;
+import se.kth.journal.repository.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class UserService {
+public class  UserService {
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final PractitionerRepository practitionerRepository;
+    private final ConditionRepository conditionRepository;
+    private final EncounterRepository encounterRepository;
+    private final ObservationRepository observationRepository;
 
     @Transactional
     public int createUser(CreateUserDTO dto){
@@ -77,5 +80,58 @@ public class UserService {
             });
         }
         return login;
+    }
+
+    /**
+     * En patient ska kunna se all information om sig själv:
+     * personuppgifter, diagnoser och vårdkontakter med observationer.
+     */
+    @Transactional
+    public PatientInfoDTO getPatientInfo(int patientId){
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new NoSuchElementException("Patient finns inte"));
+        User user = patient.getUser();
+
+        List<ConditionDTO> conditions = conditionRepository.findByPatient_Id(patientId).stream()
+                .map(c -> new ConditionDTO(c.getId(), c.getName(), c.getText(), nameOf(c.getPractitioner())))
+                .toList();
+
+        // Gruppera observationerna per encounter så de kan visas under rätt vårdkontakt
+        Map<Integer, List<ObservationDTO>> observationsByEncounter = observationRepository.findByPatient_Id(patientId).stream()
+                .filter(o -> o.getEncounter() != null)
+                .collect(Collectors.groupingBy(
+                        o -> o.getEncounter().getId(),
+                        Collectors.mapping(
+                                o -> new ObservationDTO(o.getId(), o.getDescription(), nameOf(o.getPractitioner())),
+                                Collectors.toList())));
+
+        List<EncounterDTO> encounters = encounterRepository.findByPatient_IdOrderByDateTimeDesc(patientId).stream()
+                .map(e -> new EncounterDTO(
+                        e.getId(),
+                        e.getDateTime(),
+                        e.getLocation(),
+                        e.getOrganization(),
+                        nameOf(e.getPractitioner()),
+                        observationsByEncounter.getOrDefault(e.getId(), new ArrayList<>())))
+                .toList();
+
+        return new PatientInfoDTO(
+                patient.getId(),
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                patient.getPersonalNumber(),
+                conditions,
+                encounters);
+    }
+
+    private String nameOf(Practitioner practitioner){
+        if (practitioner == null || practitioner.getUser() == null) return null;
+        User u = practitioner.getUser();
+        String name = u.getFirstName() + " " + u.getLastName();
+        return practitioner.getTitle() == null || practitioner.getTitle().isBlank()
+                ? name
+                : name + " (" + practitioner.getTitle() + ")";
     }
 }

@@ -59,4 +59,4 @@ export default function LoginPage({onLogin, goRegister}) {
             </button>
         </form>
     );
-}
+}

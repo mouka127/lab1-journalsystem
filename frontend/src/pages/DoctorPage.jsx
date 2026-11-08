@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createEncounter, createObservation, createCondition } from '../api';
+import MessagesPanel from './MessagesPanel';
 
 export default function DoctorPage({user, onLogout}) {
     const [patientId, setPatientId] = useState('');
@@ -10,6 +11,8 @@ export default function DoctorPage({user, onLogout}) {
     const [diagName, setDiagName] = useState('');
     const [diagText, setDiagText] = useState('');
     const [info, setInfo] = useState('');
+    const [tab, setTab] = useState('journal');
+    const [unread, setUnread] = useState(0);
 
     const practitionerId = user.practitionerId;
 
@@ -79,13 +82,31 @@ export default function DoctorPage({user, onLogout}) {
 
     return (
         <div className="card wide stack">
-            <div className="row">
+            <div className="row spread">
                 <h1>Hej {user.firstName} ({user.role})</h1>
                 <button type="button" className="secondary" onClick={logout}>
                     Logga ut
                 </button>
             </div>
 
+            <div className="tabs" role="tablist">
+                <button type="button" role="tab" aria-selected={tab === 'journal'}
+                        className={tab === 'journal' ? 'tab active' : 'tab'} onClick={() => setTab('journal')}>
+                    Journal
+                </button>
+                <button type="button" role="tab" aria-selected={tab === 'messages'}
+                        className={tab === 'messages' ? 'tab active' : 'tab'} onClick={() => setTab('messages')}>
+                    Meddelanden {unread > 0 && <span className="badge">{unread}</span>}
+                </button>
+            </div>
+
+            {/* Hålls monterad så att olästa-räknaren uppdateras även på journalfliken */}
+            <div hidden={tab !== 'messages'}>
+                <MessagesPanel user={user} onUnreadChange={setUnread} />
+            </div>
+
+            {tab === 'journal' && (
+            <>
             {info !== '' && <p className="info">{info}</p>}
 
             <label>
@@ -113,6 +134,8 @@ export default function DoctorPage({user, onLogout}) {
                 <textarea value={diagText} onChange={onDiagTextChange} />
                 <button type="submit">Skapa diagnos</button>
             </form>
+            </>
+            )}
         </div>
     );
 }

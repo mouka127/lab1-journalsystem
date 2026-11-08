@@ -17,15 +17,21 @@ public class Message {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
+    @Column(nullable = false, length = 2000)
     private String content;
+
+    @Column(nullable = false)
     private LocalDateTime sentAt;
+
+    // "read" är ett reserverat ord i MySQL, därför ett eget kolumnnamn
+    @Column(name = "is_read", nullable = false)
     private boolean read;
 
     @ManyToOne
-    @JoinColumn(name = "sender_id")
+    @JoinColumn(name = "sender_id", nullable = false)
     private User sender;
 
     @ManyToOne
-    @JoinColumn(name = "recipient_id")
+    @JoinColumn(name = "recipient_id", nullable = false)
     private User recipient;
 }

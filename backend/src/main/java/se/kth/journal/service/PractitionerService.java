@@ -5,12 +5,16 @@ import org.springframework.stereotype.Service;
 import se.kth.journal.dto.CreateConditionDTO;
 import se.kth.journal.dto.CreateEncounterDTO;
 import se.kth.journal.dto.CreateObservationDTO;
+import se.kth.journal.dto.PractitionerDTO;
 import se.kth.journal.entity.Condition;
 import se.kth.journal.entity.Encounter;
 import se.kth.journal.entity.Observation;
+import se.kth.journal.entity.User;
 import se.kth.journal.repository.*;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -50,5 +54,20 @@ public class PractitionerService {
         condition.setPractitioner(practitionerRepository.findById(dto.getPractitionerId()).orElseThrow());
         conditionRepository.save(condition);
         return condition.getId();
+    }
+
+    /**
+     * Alla läkare och övrig personal. Används av patienten för att välja
+     * vem ett meddelande ska skickas till.
+     */
+    public List<PractitionerDTO> getAllPractitioners(){
+        return practitionerRepository.findAll().stream()
+                .filter(p -> p.getUser() != null)
+                .map(p -> {
+                    User u = p.getUser();
+                    return new PractitionerDTO(p.getId(), u.getId(), u.getFirstName(), u.getLastName(), p.getTitle(), u.getRole());
+                })
+                .sorted(Comparator.comparing(PractitionerDTO::getLastName, String.CASE_INSENSITIVE_ORDER))
+                .toList();
     }
 }
