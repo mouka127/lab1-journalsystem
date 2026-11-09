@@ -2,6 +2,7 @@ import { useState } from 'react';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DoctorPage from './pages/DoctorPage';
+import PatientPage from "./pages/PatientPage.jsx";
 
 export default function App() {
   const saved = localStorage.getItem('user');
@@ -47,12 +48,6 @@ export default function App() {
   }
 
   return (
-      <div className="card">
-        <h1>Hej {user.firstName} (patient)</h1>
-        <p>Patientvy kommer senare.</p>
-        <button type="button" className="secondary" onClick={logout}>
-          Logga ut
-        </button>
-      </div>
+      <PatientPage user={user} onLogout={logout} />
   );
 }
