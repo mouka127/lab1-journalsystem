@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
-import {createEncounter, createObservation, createCondition, getAllPatients, getPatientInfo} from '../api';
-import PatientJournalView from '../components/PatientJournalView.jsx';
+import {
+    createEncounter,
+    createObservation,
+    createCondition,
+    getAllPatients,
+    getPatientInfo,
+} from '../api';
+import PatientJournalView from '../components/PatientJournalView';
 
 export default function CreateJournalPage({ user, selectedPatientId }) {
+    let startPatientId = '';
+    if (selectedPatientId !== null && selectedPatientId !== undefined) {
+        startPatientId = String(selectedPatientId);
+    }
+
     const [patients, setPatients] = useState([]);
-    const [patientId, setPatientId] = useState(selectedPatientId ? String(selectedPatientId) : '');
+    const [patientId, setPatientId] = useState(startPatientId);
     const [patientInfo, setPatientInfo] = useState(null);
     const [info, setInfo] = useState('');
     const [location, setLocation] = useState('');
@@ -14,9 +25,13 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
     const [diagText, setDiagText] = useState('');
 
     useEffect(function () {
-        getAllPatients().then(setPatients).catch(function () {
-            setInfo('Kunde inte hämta patienter');
-        });
+        getAllPatients()
+            .then(function (list) {
+                setPatients(list);
+            })
+            .catch(function () {
+                setInfo('Kunde inte hämta patienter');
+            });
     }, []);
 
     useEffect(function () {
@@ -24,12 +39,39 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
             setPatientInfo(null);
             return;
         }
+
         getPatientInfo(Number(patientId))
-            .then(setPatientInfo)
+            .then(function (data) {
+                setPatientInfo(data);
+            })
             .catch(function () {
                 setInfo('Kunde inte hämta patient');
             });
     }, [patientId]);
+
+    function onPatientChange(e) {
+        setPatientId(e.target.value);
+    }
+
+    function onLocationChange(e) {
+        setLocation(e.target.value);
+    }
+
+    function onOrganizationChange(e) {
+        setOrganization(e.target.value);
+    }
+
+    function onNoteChange(e) {
+        setNote(e.target.value);
+    }
+
+    function onDiagNameChange(e) {
+        setDiagName(e.target.value);
+    }
+
+    function onDiagTextChange(e) {
+        setDiagText(e.target.value);
+    }
 
     async function handleCreateJournal(e) {
         e.preventDefault();
@@ -76,31 +118,40 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
         }
     }
 
+    const patientOptions = [];
+    for (let i = 0; i < patients.length; i++) {
+        const p = patients[i];
+        patientOptions.push(
+            <option value={p.patientId}>
+                {p.firstName} {p.lastName}
+            </option>
+        );
+    }
+
+    let infoBox = null;
+    if (info !== '') {
+        infoBox = <p className="info">{info}</p>;
+    }
+
     return (
         <div className="card wide stack">
             <h1>Skapa journal</h1>
-            {info !== '' && <p className="info">{info}</p>}
+            {infoBox}
 
             <form className="stack" onSubmit={handleCreateJournal}>
                 <label>
                     Patient
-                    <select value={patientId} onChange={function (e) { setPatientId(e.target.value); }}>
+                    <select value={patientId} onChange={onPatientChange}>
                         <option value="">Välj patient</option>
-                        {patients.map(function (p) {
-                            return (
-                                <option key={p.patientId} value={p.patientId}>
-                                    {p.firstName} {p.lastName}
-                                </option>
-                            );
-                        })}
+                        {patientOptions}
                     </select>
                 </label>
 
-                <input placeholder="Plats" value={location} onChange={function (e) { setLocation(e.target.value); }} />
-                <input placeholder="Organisation" value={organization} onChange={function (e) { setOrganization(e.target.value); }} />
-                <textarea placeholder="Notering" value={note} onChange={function (e) { setNote(e.target.value); }} />
-                <input placeholder="Diagnosnamn" value={diagName} onChange={function (e) { setDiagName(e.target.value); }} />
-                <textarea placeholder="Diagnosbeskrivning" value={diagText} onChange={function (e) { setDiagText(e.target.value); }} />
+                <input placeholder="Plats" value={location} onChange={onLocationChange} />
+                <input placeholder="Organisation" value={organization} onChange={onOrganizationChange} />
+                <textarea placeholder="Notering" value={note} onChange={onNoteChange} />
+                <input placeholder="Diagnosnamn" value={diagName} onChange={onDiagNameChange} />
+                <textarea placeholder="Diagnosbeskrivning" value={diagText} onChange={onDiagTextChange} />
                 <button type="submit">Skapa journal</button>
             </form>
 

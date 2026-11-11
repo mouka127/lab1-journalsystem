@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPatientInfo } from '../api';
-import PatientJournalView from '../components/PatientJournalView.jsx';
+import PatientJournalView from '../components/PatientJournalView';
 
 export default function PatientDetailPage({ patientId, onBack, onCreateJournal }) {
     const [patientInfo, setPatientInfo] = useState(null);
@@ -9,25 +9,42 @@ export default function PatientDetailPage({ patientId, onBack, onCreateJournal }
     useEffect(function () {
         setPatientInfo(null);
         getPatientInfo(patientId)
-            .then(setPatientInfo)
+            .then(function (data) {
+                setPatientInfo(data);
+            })
             .catch(function () {
                 setError('Kunde inte hämta patient');
             });
     }, [patientId]);
+
+    let errorBox = null;
+    if (error !== '') {
+        errorBox = <p className="error">{error}</p>;
+    }
+
+    let loadingBox = null;
+    if (patientInfo === null && error === '') {
+        loadingBox = <p className="info">Hämtar journal…</p>;
+    }
+
+    let createButton = null;
+    if (patientInfo !== null) {
+        createButton = (
+            <button type="button" onClick={onCreateJournal}>
+                Skapa journal för denna patient
+            </button>
+        );
+    }
 
     return (
         <div className="card wide stack">
             <button type="button" className="secondary" onClick={onBack}>
                 Tillbaka till patienter
             </button>
-            {error !== '' && <p className="error">{error}</p>}
-            {!patientInfo && error === '' && <p className="info">Hämtar journal…</p>}
+            {errorBox}
+            {loadingBox}
             <PatientJournalView patientInfo={patientInfo} />
-            {patientInfo && (
-                <button type="button" onClick={onCreateJournal}>
-                    Skapa journal för denna patient
-                </button>
-            )}
+            {createButton}
         </div>
     );
 }

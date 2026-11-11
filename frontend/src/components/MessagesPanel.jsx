@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMessages, getPractitioners, sendMessage } from '../api.js';
+import { getMessages, getPractitioners, sendMessage } from '../api';
 
 export default function MessagesPanel({ user }) {
     const isPatient = user.role === 'PATIENT';
@@ -66,7 +66,7 @@ export default function MessagesPanel({ user }) {
         }
     }
 
-    // För läkare/personal: möjliga mottagare = patienter som skrivit till dem
+    // Patienter som skrivit till läkare/personal (för svars-dropdown)
     const replyPatients = [];
     if (!isPatient) {
         for (let i = 0; i < messages.length; i++) {
@@ -88,6 +88,44 @@ export default function MessagesPanel({ user }) {
         }
     }
 
+    const messageItems = [];
+    if (messages.length === 0) {
+        messageItems.push(
+            <li className="info">Inga meddelanden ännu.</li>
+        );
+    } else {
+        for (let i = 0; i < messages.length; i++) {
+            const m = messages[i];
+            messageItems.push(
+                <li>
+                    <strong>{m.senderName}</strong> → {m.recipientName}
+                    <p>{m.content}</p>
+                    <small>{m.sentAt}</small>
+                </li>
+            );
+        }
+    }
+
+    const practitionerOptions = [];
+    for (let i = 0; i < practitioners.length; i++) {
+        const p = practitioners[i];
+        practitionerOptions.push(
+            <option value={p.userId}>
+                {p.firstName} {p.lastName} ({p.title || p.role})
+            </option>
+        );
+    }
+
+    const patientOptions = [];
+    for (let i = 0; i < replyPatients.length; i++) {
+        const p = replyPatients[i];
+        patientOptions.push(
+            <option value={p.userId}>
+                {p.name}
+            </option>
+        );
+    }
+
     return (
         <div className="stack">
             <h2>Meddelanden</h2>
@@ -98,16 +136,7 @@ export default function MessagesPanel({ user }) {
             </button>
 
             <ul className="journal-list">
-                {messages.length === 0 && <li className="info">Inga meddelanden ännu.</li>}
-                {messages.map(function (m) {
-                    return (
-                        <li key={m.id}>
-                            <strong>{m.senderName}</strong> → {m.recipientName}
-                            <p>{m.content}</p>
-                            <small>{m.sentAt}</small>
-                        </li>
-                    );
-                })}
+                {messageItems}
             </ul>
 
             <form className="stack" onSubmit={handleSend}>
@@ -116,30 +145,22 @@ export default function MessagesPanel({ user }) {
                 {isPatient && (
                     <select value={recipientId} onChange={onRecipientChange}>
                         <option value="">Välj läkare/personal</option>
-                        {practitioners.map(function (p) {
-                            return (
-                                <option key={p.userId} value={p.userId}>
-                                    {p.firstName} {p.lastName} ({p.title || p.role})
-                                </option>
-                            );
-                        })}
+                        {practitionerOptions}
                     </select>
                 )}
 
                 {!isPatient && (
                     <select value={recipientId} onChange={onRecipientChange}>
                         <option value="">Välj patient att svara</option>
-                        {replyPatients.map(function (p) {
-                            return (
-                                <option key={p.userId} value={p.userId}>
-                                    {p.name}
-                                </option>
-                            );
-                        })}
+                        {patientOptions}
                     </select>
                 )}
 
-                <textarea value={text} onChange={onTextChange} placeholder="Skriv meddelande" />
+                <textarea
+                    value={text}
+                    onChange={onTextChange}
+                    placeholder="Skriv meddelande"
+                />
                 <button type="submit">Skicka</button>
             </form>
         </div>

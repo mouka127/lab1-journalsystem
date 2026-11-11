@@ -22,31 +22,40 @@ export default function DoctorPage({ user, onLogout }) {
         setPage('journal');
     }
 
+    let content = null;
+
+    if (page === 'patients') {
+        content = <PatientsPage onOpenPatient={openPatient} />;
+    }
+
+    if (page === 'patient') {
+        content = (
+            <PatientDetailPage
+                patientId={selectedPatientId}
+                onBack={backToPatients}
+                onCreateJournal={goCreateJournal}
+            />
+        );
+    }
+
+    if (page === 'journal') {
+        content = (
+            <CreateJournalPage user={user} selectedPatientId={selectedPatientId} />
+        );
+    }
+
+    if (page === 'messages') {
+        content = (
+            <div className="card wide">
+                <MessagesPanel user={user} />
+            </div>
+        );
+    }
+
     return (
         <div className="stack wide-wrap">
             <Navbar user={user} page={page} setPage={setPage} onLogout={onLogout} />
-
-            {page === 'patients' && (
-                <PatientsPage onOpenPatient={openPatient} />
-            )}
-
-            {page === 'patient' && (
-                <PatientDetailPage
-                    patientId={selectedPatientId}
-                    onBack={backToPatients}
-                    onCreateJournal={goCreateJournal}
-                />
-            )}
-
-            {page === 'journal' && (
-                <CreateJournalPage user={user} selectedPatientId={selectedPatientId} />
-            )}
-
-            {page === 'messages' && (
-                <div className="card wide">
-                    <MessagesPanel user={user} />
-                </div>
-            )}
+            {content}
         </div>
     );
 }

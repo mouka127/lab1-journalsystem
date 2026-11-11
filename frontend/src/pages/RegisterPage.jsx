@@ -42,6 +42,31 @@ export default function RegisterPage({ goLogin }) {
         }
     }
 
+    let extraField = null;
+    if (role === 'PATIENT') {
+        extraField = (
+            <input
+                placeholder="Personnummer"
+                value={personalNumber}
+                onChange={onPersonalNumberChange}
+            />
+        );
+    }
+    if (role === 'DOCTOR' || role === 'STAFF') {
+        extraField = (
+            <input
+                placeholder="Titel"
+                value={title}
+                onChange={onTitleChange}
+            />
+        );
+    }
+
+    let messageBox = null;
+    if (message !== '') {
+        messageBox = <p className="error">{message}</p>;
+    }
+
     return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Skapa konto</h1>
@@ -57,16 +82,10 @@ export default function RegisterPage({ goLogin }) {
                 <option value="STAFF">Personal</option>
             </select>
 
-            {role === 'PATIENT' && (
-                <input placeholder="Personnummer" value={personalNumber} onChange={onPersonalNumberChange} />
-            )}
-
-            {(role === 'DOCTOR' || role === 'STAFF') && (
-                <input placeholder="Titel" value={title} onChange={onTitleChange} />
-            )}
+            {extraField}
 
             <button type="submit">Skapa</button>
-            {message !== '' && <p className="error">{message}</p>}
+            {messageBox}
             <button type="button" className="secondary" onClick={goLogin}>
                 Till login
             </button>

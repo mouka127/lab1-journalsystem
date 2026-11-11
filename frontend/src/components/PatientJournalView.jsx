@@ -1,10 +1,62 @@
 export default function PatientJournalView({ patientInfo }) {
-    if (!patientInfo) {
+    if (patientInfo === null) {
         return null;
     }
 
-    const conditions = patientInfo.conditions ? patientInfo.conditions : [];
-    const encounters = patientInfo.encounters ? patientInfo.encounters : [];
+    let conditions = [];
+    if (patientInfo.conditions !== undefined && patientInfo.conditions !== null) {
+        conditions = patientInfo.conditions;
+    }
+
+    let encounters = [];
+    if (patientInfo.encounters !== undefined && patientInfo.encounters !== null) {
+        encounters = patientInfo.encounters;
+    }
+
+    const conditionItems = [];
+    if (conditions.length === 0) {
+        conditionItems.push(<p className="info">Inga diagnoser.</p>);
+    } else {
+        for (let i = 0; i < conditions.length; i++) {
+            const c = conditions[i];
+            conditionItems.push(
+                <li>
+                    <strong>{c.name}</strong>
+                    <p>{c.text}</p>
+                </li>
+            );
+        }
+    }
+
+    const encounterItems = [];
+    if (encounters.length === 0) {
+        encounterItems.push(<p className="info">Inga vårdkontakter.</p>);
+    } else {
+        for (let i = 0; i < encounters.length; i++) {
+            const enc = encounters[i];
+
+            let observations = [];
+            if (enc.observations !== undefined && enc.observations !== null) {
+                observations = enc.observations;
+            }
+
+            const observationItems = [];
+            for (let j = 0; j < observations.length; j++) {
+                const o = observations[j];
+                observationItems.push(<li>{o.description}</li>);
+            }
+
+            encounterItems.push(
+                <li>
+                    <strong>{enc.dateTime}</strong>
+                    <p>
+                        {enc.location} {enc.organization}
+                    </p>
+                    <ul className="notes">{observationItems}</ul>
+                </li>
+            );
+        }
+    }
 
     return (
         <div className="stack">
@@ -16,40 +68,12 @@ export default function PatientJournalView({ patientInfo }) {
 
             <section>
                 <h3>Diagnoser</h3>
-                {conditions.length === 0 && <p className="info">Inga diagnoser.</p>}
-                <ul className="journal-list">
-                    {conditions.map(function (c) {
-                        return (
-                            <li key={c.id}>
-                                <strong>{c.name}</strong>
-                                <p>{c.text}</p>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <ul className="journal-list">{conditionItems}</ul>
             </section>
 
             <section>
                 <h3>Vårdkontakter</h3>
-                {encounters.length === 0 && <p className="info">Inga vårdkontakter.</p>}
-                <ul className="journal-list">
-                    {encounters.map(function (enc) {
-                        const observations = enc.observations ? enc.observations : [];
-                        return (
-                            <li key={enc.id}>
-                                <strong>{enc.dateTime}</strong>
-                                <p>
-                                    {enc.location} {enc.organization}
-                                </p>
-                                <ul className="notes">
-                                    {observations.map(function (o) {
-                                        return <li key={o.id}>{o.description}</li>;
-                                    })}
-                                </ul>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <ul className="journal-list">{encounterItems}</ul>
             </section>
         </div>
     );

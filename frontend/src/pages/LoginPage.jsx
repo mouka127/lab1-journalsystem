@@ -29,13 +29,18 @@ export default function LoginPage({ onLogin, goRegister }) {
         }
     }
 
+    let errorBox = null;
+    if (error !== '') {
+        errorBox = <p className="error">{error}</p>;
+    }
+
     return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Logga in</h1>
             <input placeholder="Användarnamn" value={username} onChange={onUsernameChange} />
             <input type="password" placeholder="Lösenord" value={password} onChange={onPasswordChange} />
             <button type="submit">Logga in</button>
-            {error !== '' && <p className="error">{error}</p>}
+            {errorBox}
             <button type="button" className="secondary" onClick={goRegister}>
                 Skapa konto
             </button>

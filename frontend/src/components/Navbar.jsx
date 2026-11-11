@@ -1,29 +1,44 @@
 export default function Navbar({ user, page, setPage, onLogout }) {
+    let patientsClass = '';
+    if (page === 'patients' || page === 'patient') {
+        patientsClass = 'active';
+    }
+
+    let journalClass = '';
+    if (page === 'journal') {
+        journalClass = 'active';
+    }
+
+    let messagesClass = '';
+    if (page === 'messages') {
+        messagesClass = 'active';
+    }
+
+    function goPatients() {
+        setPage('patients');
+    }
+
+    function goJournal() {
+        setPage('journal');
+    }
+
+    function goMessages() {
+        setPage('messages');
+    }
+
     return (
         <nav className="navbar">
             <strong>
                 {user.firstName} ({user.role})
             </strong>
             <div className="nav-links">
-                <button
-                    type="button"
-                    className={page === 'patients' || page === 'patient' ? 'active' : ''}
-                    onClick={function () { setPage('patients'); }}
-                >
+                <button type="button" className={patientsClass} onClick={goPatients}>
                     Patienter
                 </button>
-                <button
-                    type="button"
-                    className={page === 'journal' ? 'active' : ''}
-                    onClick={function () { setPage('journal'); }}
-                >
+                <button type="button" className={journalClass} onClick={goJournal}>
                     Skapa journal
                 </button>
-                <button
-                    type="button"
-                    className={page === 'messages' ? 'active' : ''}
-                    onClick={function () { setPage('messages'); }}
-                >
+                <button type="button" className={messagesClass} onClick={goMessages}>
                     Meddelanden
                 </button>
                 <button type="button" className="secondary" onClick={onLogout}>
