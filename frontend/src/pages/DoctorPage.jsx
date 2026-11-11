@@ -1,194 +1,244 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     createEncounter,
     createObservation,
     createCondition,
     getPatientInfo,
+    getAllPatients,
 } from '../api';
 import MessagesPanel from './MessagesPanel';
 
 export default function DoctorPage({ user, onLogout }) {
+    const [page, setPage] = useState('patients');
+
+    const [patients, setPatients] = useState([]);
+    const [patientsError, setPatientsError] = useState('');
+
     const [patientId, setPatientId] = useState('');
-    const [encounterId, setEncounterId] = useState('');
+    const [patientInfo, setPatientInfo] = useState(null);
+    const [info, setInfo] = useState('');
+
     const [location, setLocation] = useState('');
     const [organization, setOrganization] = useState('');
     const [note, setNote] = useState('');
     const [diagName, setDiagName] = useState('');
     const [diagText, setDiagText] = useState('');
-    const [info, setInfo] = useState('');
-    const [patientInfo, setPatientInfo] = useState(null);
-    const [tab, setTab] = useState('journal');
-    const [unread, setUnread] = useState(0);
 
     const practitionerId = user.practitionerId;
 
-    function onPatientIdChange(e) { setPatientId(e.target.value); }
-    function onEncounterIdChange(e) { setEncounterId(e.target.value); }
-    function onLocationChange(e) { setLocation(e.target.value); }
-    function onOrganizationChange(e) { setOrganization(e.target.value); }
-    function onNoteChange(e) { setNote(e.target.value); }
-    function onDiagNameChange(e) { setDiagName(e.target.value); }
-    function onDiagTextChange(e) { setDiagText(e.target.value); }
+    async function loadPatients() {
+        setPatientsError('');
+        try {
+            const list = await getAllPatients();
+            setPatients(list);
+        } catch (err) {
+            setPatientsError('Kunde inte hämta patienter');
+        }
+    }
 
-    async function loadPatient() {
+    async function loadPatient(id) {
         setInfo('');
         setPatientInfo(null);
-
         try {
-            const data = await getPatientInfo(Number(patientId));
+            const data = await getPatientInfo(Number(id));
             setPatientInfo(data);
         } catch (err) {
             setInfo('Kunde inte hämta patient');
         }
     }
 
-    async function handleEncounter(e) {
+    useEffect(function () {
+        loadPatients();
+    }, []);
+
+    useEffect(function () {
+        if (page === 'patients') {
+            loadPatients();
+        }
+    }, [page]);
+
+    function showPatients() {
+        setPage('patients');
+    }
+
+    function showJournal() {
+        setPage('journal');
+    }
+
+    function showMessages() {
+        setPage('messages');
+    }
+
+    function openPatient(id) {
+        setPatientId(String(id));
+        setPage('patient');
+        loadPatient(id);
+    }
+
+    function onPatientSelect(e) {
+        setPatientId(e.target.value);
+        setPatientInfo(null);
+    }
+
+    function onLocationChange(e) {
+        setLocation(e.target.value);
+    }
+
+    function onOrganizationChange(e) {
+        setOrganization(e.target.value);
+    }
+
+    function onNoteChange(e) {
+        setNote(e.target.value);
+    }
+
+    function onDiagNameChange(e) {
+        setDiagName(e.target.value);
+    }
+
+    function onDiagTextChange(e) {
+        setDiagText(e.target.value);
+    }
+
+    async function handleCreateJournal(e) {
         e.preventDefault();
         setInfo('');
 
+        if (patientId === '') {
+            setInfo('Välj en patient först');
+            return;
+        }
+
         try {
-            const id = await createEncounter({
+            const newEncounterId = await createEncounter({
                 patientId: Number(patientId),
                 practitionerId: practitionerId,
                 location: location,
                 organization: organization,
             });
-            setEncounterId(String(id));
-            setInfo('Encounter skapad: ' + id);
-            if (patientId !== ''){
-                loadPatient();
-            }
-        } catch (err) {
-            setInfo('Kunde inte skapa encounter');
-        }
-    }
 
-    async function handleObservation(e) {
-        e.preventDefault();
-        setInfo('');
-
-        try {
-            const id = await createObservation({
+            await createObservation({
                 text: note,
-                encounterId: Number(encounterId),
+                encounterId: newEncounterId,
                 patientId: Number(patientId),
                 practitionerId: practitionerId,
             });
-            setInfo('Observation skapad: ' + id);
-            if (patientId !== ''){
-                loadPatient();
-            }
-        } catch (err) {
-            setInfo('Kunde inte skapa notering');
-            if (patientId !== ''){
-                loadPatient();
-            }
-        }
-    }
 
-    async function handleCondition(e) {
-        e.preventDefault();
-        setInfo('');
-
-        try {
-            const id = await createCondition({
+            await createCondition({
                 name: diagName,
                 text: diagText,
                 patientId: Number(patientId),
                 practitionerId: practitionerId,
             });
-            setInfo('Diagnos skapad: ' + id);
-            if (patientId!==''){
-                loadPatient();
-            }
+
+            setInfo('Journal skapad (encounter ' + newEncounterId + ')');
+            setLocation('');
+            setOrganization('');
+            setNote('');
+            setDiagName('');
+            setDiagText('');
+            loadPatient(patientId);
         } catch (err) {
-            setInfo('Kunde inte skapa diagnos');
-            if (patientId!==''){
-                loadPatient();
-            }
+            setInfo('Kunde inte skapa journal');
         }
     }
 
-    function logout() {
-        onLogout();
-    }
-
-    function showJournalTab() {
-        setTab('journal');
-    }
-
-    function showMessagesTab() {
-        setTab('messages');
-    }
+    const conditions = patientInfo && patientInfo.conditions ? patientInfo.conditions : [];
+    const encounters = patientInfo && patientInfo.encounters ? patientInfo.encounters : [];
 
     return (
-        <div className="card wide stack">
-            <div className="row spread">
-                <h1>Hej {user.firstName} ({user.role})</h1>
-                <button type="button" className="secondary" onClick={logout}>
-                    Logga ut
-                </button>
-            </div>
-
-            <div className="tabs" role="tablist">
-                <button
-                    type="button"
-                    role="tab"
-                    className={tab === 'journal' ? 'tab active' : 'tab'}
-                    onClick={showJournalTab}
-                >
-                    Journal
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    className={tab === 'messages' ? 'tab active' : 'tab'}
-                    onClick={showMessagesTab}
-                >
-                    Meddelanden {unread > 0 && <span className="badge">{unread}</span>}
-                </button>
-            </div>
-
-            <div hidden={tab !== 'messages'}>
-                <MessagesPanel user={user} onUnreadChange={setUnread} />
-            </div>
-
-            {tab === 'journal' && (
-                <>
-                    {info !== '' && <p className="info">{info}</p>}
-
-                    <label>
-                        Patient-id
-                        <input value={patientId} onChange={onPatientIdChange} />
-                    </label>
-
-                    <button type="button" onClick={loadPatient}>
-                        Visa journal
+        <div className="stack wide-wrap">
+            <nav className="navbar">
+                <strong>
+                    {user.firstName} ({user.role})
+                </strong>
+                <div className="nav-links">
+                    <button
+                        type="button"
+                        className={page === 'patients' || page === 'patient' ? 'active' : ''}
+                        onClick={showPatients}
+                    >
+                        Patienter
                     </button>
+                    <button
+                        type="button"
+                        className={page === 'journal' ? 'active' : ''}
+                        onClick={showJournal}
+                    >
+                        Skapa journal
+                    </button>
+                    <button
+                        type="button"
+                        className={page === 'messages' ? 'active' : ''}
+                        onClick={showMessages}
+                    >
+                        Meddelanden
+                    </button>
+                    <button type="button" className="secondary" onClick={onLogout}>
+                        Logga ut
+                    </button>
+                </div>
+            </nav>
+
+            {page === 'patients' && (
+                <div className="card wide stack">
+                    <h1>Alla patienter</h1>
+                    {patientsError !== '' && <p className="error">{patientsError}</p>}
+
+                    <ul className="journal-list">
+                        {patients.length === 0 && (
+                            <li className="info">Inga patienter ännu.</li>
+                        )}
+                        {patients.map(function (p) {
+                            return (
+                                <li key={p.patientId}>
+                                    <strong>
+                                        {p.firstName} {p.lastName}
+                                    </strong>
+                                    <p>Personnr: {p.personalNumber}</p>
+                                    <p>Id: {p.patientId}</p>
+                                    <button
+                                        type="button"
+                                        onClick={function () {
+                                            openPatient(p.patientId);
+                                        }}
+                                    >
+                                        Visa journal
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            )}
+
+            {page === 'patient' && (
+                <div className="card wide stack">
+                    <button type="button" className="secondary" onClick={showPatients}>
+                        Tillbaka till patienter
+                    </button>
+
+                    {info !== '' && <p className="error">{info}</p>}
+                    {!patientInfo && info === '' && <p className="info">Hämtar journal…</p>}
 
                     {patientInfo && (
                         <div className="stack">
-                            <section>
-                                <h2>Personuppgifter</h2>
-                                <p>{patientInfo.firstName} {patientInfo.lastName}</p>
-                                <p>{patientInfo.personalNumber}</p>
-                                <p>{patientInfo.email}</p>
-                            </section>
+                            <h1>
+                                {patientInfo.firstName} {patientInfo.lastName}
+                            </h1>
+                            <p>{patientInfo.personalNumber}</p>
+                            <p>{patientInfo.email}</p>
+                            <p>Patient-id: {patientInfo.patientId}</p>
 
                             <section>
                                 <h2>Diagnoser</h2>
-                                {patientInfo.conditions.length === 0 && (
-                                    <p className="info">Inga diagnoser.</p>
-                                )}
+                                {conditions.length === 0 && <p className="info">Inga diagnoser.</p>}
                                 <ul className="journal-list">
-                                    {patientInfo.conditions.map(function (c) {
+                                    {conditions.map(function (c) {
                                         return (
                                             <li key={c.id}>
                                                 <strong>{c.name}</strong>
-                                                {c.text && <p>{c.text}</p>}
-                                                {c.practitionerName && (
-                                                    <small>Ställd av {c.practitionerName}</small>
-                                                )}
+                                                <p>{c.text}</p>
                                             </li>
                                         );
                                     })}
@@ -197,27 +247,126 @@ export default function DoctorPage({ user, onLogout }) {
 
                             <section>
                                 <h2>Vårdkontakter</h2>
-                                {patientInfo.encounters.length === 0 && (
+                                {encounters.length === 0 && (
                                     <p className="info">Inga vårdkontakter.</p>
                                 )}
                                 <ul className="journal-list">
-                                    {patientInfo.encounters.map(function (enc) {
+                                    {encounters.map(function (enc) {
+                                        const observations = enc.observations ? enc.observations : [];
                                         return (
                                             <li key={enc.id}>
                                                 <strong>{enc.dateTime}</strong>
-                                                <small>
-                                                    {[enc.organization, enc.location].filter(Boolean).join(', ')}
-                                                    {enc.practitionerName && ' – ' + enc.practitionerName}
-                                                </small>
-                                                {enc.observations.length === 0 ? (
-                                                    <p className="info">Inga anteckningar.</p>
-                                                ) : (
-                                                    <ul className="notes">
-                                                        {enc.observations.map(function (o) {
-                                                            return <li key={o.id}>{o.description}</li>;
-                                                        })}
-                                                    </ul>
-                                                )}
+                                                <p>
+                                                    {enc.location} {enc.organization}
+                                                </p>
+                                                <ul className="notes">
+                                                    {observations.map(function (o) {
+                                                        return <li key={o.id}>{o.description}</li>;
+                                                    })}
+                                                </ul>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </section>
+
+                            <button type="button" onClick={showJournal}>
+                                Skapa journal för denna patient
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {page === 'journal' && (
+                <div className="card wide stack">
+                    <h1>Skapa journal</h1>
+                    {info !== '' && <p className="info">{info}</p>}
+
+                    <form className="stack" onSubmit={handleCreateJournal}>
+                        <label>
+                            Patient
+                            <select value={patientId} onChange={onPatientSelect}>
+                                <option value="">Välj patient</option>
+                                {patients.map(function (p) {
+                                    return (
+                                        <option key={p.patientId} value={p.patientId}>
+                                            {p.firstName} {p.lastName}
+                                        </option>
+                                    );
+                                })}
+                            </select>
+                        </label>
+
+                        <input
+                            placeholder="Plats"
+                            value={location}
+                            onChange={onLocationChange}
+                        />
+                        <input
+                            placeholder="Organisation"
+                            value={organization}
+                            onChange={onOrganizationChange}
+                        />
+                        <textarea
+                            placeholder="Notering"
+                            value={note}
+                            onChange={onNoteChange}
+                        />
+                        <input
+                            placeholder="Diagnosnamn"
+                            value={diagName}
+                            onChange={onDiagNameChange}
+                        />
+                        <textarea
+                            placeholder="Diagnosbeskrivning"
+                            value={diagText}
+                            onChange={onDiagTextChange}
+                        />
+
+                        <button type="submit">Skapa journal</button>
+                    </form>
+
+                    {patientInfo && (
+                        <div className="stack">
+                            <h2>
+                                Journal för {patientInfo.firstName} {patientInfo.lastName}
+                            </h2>
+
+                            <section>
+                                <h3>Diagnoser</h3>
+                                {conditions.length === 0 && <p className="info">Inga diagnoser.</p>}
+                                <ul className="journal-list">
+                                    {conditions.map(function (c) {
+                                        return (
+                                            <li key={c.id}>
+                                                <strong>{c.name}</strong>
+                                                <p>{c.text}</p>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </section>
+
+                            <section>
+                                <h3>Vårdkontakter</h3>
+                                {encounters.length === 0 && (
+                                    <p className="info">Inga vårdkontakter.</p>
+                                )}
+                                <ul className="journal-list">
+                                    {encounters.map(function (enc) {
+                                        const observations = enc.observations ? enc.observations : [];
+                                        return (
+                                            <li key={enc.id}>
+                                                <strong>{enc.dateTime}</strong>
+                                                <p>
+                                                    {enc.location} {enc.organization}
+                                                </p>
+                                                <ul className="notes">
+                                                    {observations.map(function (o) {
+                                                        return <li key={o.id}>{o.description}</li>;
+                                                    })}
+                                                </ul>
                                             </li>
                                         );
                                     })}
@@ -225,28 +374,13 @@ export default function DoctorPage({ user, onLogout }) {
                             </section>
                         </div>
                     )}
+                </div>
+            )}
 
-                    <form onSubmit={handleEncounter}>
-                        <h2>Ny encounter</h2>
-                        <input placeholder="Location" value={location} onChange={onLocationChange} />
-                        <input placeholder="Organization" value={organization} onChange={onOrganizationChange} />
-                        <button type="submit">Skapa encounter</button>
-                    </form>
-
-                    <form onSubmit={handleObservation}>
-                        <h2>Ny notering</h2>
-                        <input placeholder="Encounter-id" value={encounterId} onChange={onEncounterIdChange} />
-                        <textarea value={note} onChange={onNoteChange} />
-                        <button type="submit">Skapa notering</button>
-                    </form>
-
-                    <form onSubmit={handleCondition}>
-                        <h2>Ny diagnos</h2>
-                        <input placeholder="Namn" value={diagName} onChange={onDiagNameChange} />
-                        <textarea value={diagText} onChange={onDiagTextChange} />
-                        <button type="submit">Skapa diagnos</button>
-                    </form>
-                </>
+            {page === 'messages' && (
+                <div className="card wide">
+                    <MessagesPanel user={user} />
+                </div>
             )}
         </div>
     );

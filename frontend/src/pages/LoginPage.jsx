@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { login } from '../api';
 
-export default function LoginPage({onLogin, goRegister}) {
+export default function LoginPage({ onLogin, goRegister }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -29,34 +29,16 @@ export default function LoginPage({onLogin, goRegister}) {
         }
     }
 
-    function goToRegister() {
-        goRegister();
-    }
-
     return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Logga in</h1>
-
-            <input
-                placeholder="Användarnamn"
-                value={username}
-                onChange={onUsernameChange}
-            />
-
-            <input
-                type="password"
-                placeholder="Lösenord"
-                value={password}
-                onChange={onPasswordChange}
-            />
-
+            <input placeholder="Användarnamn" value={username} onChange={onUsernameChange} />
+            <input type="password" placeholder="Lösenord" value={password} onChange={onPasswordChange} />
             <button type="submit">Logga in</button>
-
             {error !== '' && <p className="error">{error}</p>}
-
-            <button type="button" className="secondary" onClick={goToRegister}>
+            <button type="button" className="secondary" onClick={goRegister}>
                 Skapa konto
             </button>
         </form>
     );
-}
+}

@@ -6,13 +6,30 @@ export default function PatientPage({ user, onLogout }) {
     const [tab, setTab] = useState('journal');
     const [info, setInfo] = useState(null);
     const [error, setError] = useState('');
-    const [unread, setUnread] = useState(0);
 
-    useEffect(() => {
-        getPatientInfo(user.patientId)
-            .then(setInfo)
-            .catch(() => setError('Kunde inte hämta din journal'));
-    }, [user.patientId]);
+    async function loadJournal() {
+        try {
+            const data = await getPatientInfo(user.patientId);
+            setInfo(data);
+        } catch (err) {
+            setError('Kunde inte hämta din journal');
+        }
+    }
+
+    useEffect(function () {
+        loadJournal();
+    }, []);
+
+    function showJournal() {
+        setTab('journal');
+    }
+
+    function showMessages() {
+        setTab('messages');
+    }
+
+    const conditions = info && info.conditions ? info.conditions : [];
+    const encounters = info && info.encounters ? info.encounters : [];
 
     return (
         <div className="card wide stack">
@@ -23,21 +40,16 @@ export default function PatientPage({ user, onLogout }) {
                 </button>
             </div>
 
-            <div className="tabs" role="tablist">
-                <button type="button" role="tab" aria-selected={tab === 'journal'}
-                        className={tab === 'journal' ? 'tab active' : 'tab'} onClick={() => setTab('journal')}>
+            <div className="tabs">
+                <button type="button" className={tab === 'journal' ? 'tab active' : 'tab'} onClick={showJournal}>
                     Min journal
                 </button>
-                <button type="button" role="tab" aria-selected={tab === 'messages'}
-                        className={tab === 'messages' ? 'tab active' : 'tab'} onClick={() => setTab('messages')}>
-                    Meddelanden {unread > 0 && <span className="badge">{unread}</span>}
+                <button type="button" className={tab === 'messages' ? 'tab active' : 'tab'} onClick={showMessages}>
+                    Meddelanden
                 </button>
             </div>
 
-            {/* MessagesPanel hålls monterad så att olästa-räknaren uppdateras även på journalfliken */}
-            <div hidden={tab !== 'messages'}>
-                <MessagesPanel user={user} onUnreadChange={setUnread} />
-            </div>
+            {tab === 'messages' && <MessagesPanel user={user} />}
 
             {tab === 'journal' && (
                 <div className="stack">
@@ -45,55 +57,50 @@ export default function PatientPage({ user, onLogout }) {
                     {!info && error === '' && <p className="info">Hämtar journal…</p>}
 
                     {info && (
-                        <>
+                        <div className="stack">
                             <section>
                                 <h2>Personuppgifter</h2>
-                                <dl className="details">
-                                    <dt>Namn</dt><dd>{info.firstName} {info.lastName}</dd>
-                                    <dt>Personnummer</dt><dd>{info.personalNumber}</dd>
-                                    <dt>E-post</dt><dd>{info.email}</dd>
-                                </dl>
+                                <p>{info.firstName} {info.lastName}</p>
+                                <p>{info.personalNumber}</p>
+                                <p>{info.email}</p>
                             </section>
 
                             <section>
                                 <h2>Diagnoser</h2>
-                                {info.conditions.length === 0 && <p className="info">Inga diagnoser registrerade.</p>}
+                                {conditions.length === 0 && <p className="info">Inga diagnoser.</p>}
                                 <ul className="journal-list">
-                                    {info.conditions.map(c => (
-                                        <li key={c.id}>
-                                            <strong>{c.name}</strong>
-                                            {c.text && <p>{c.text}</p>}
-                                            {c.practitionerName && <small>Ställd av {c.practitionerName}</small>}
-                                        </li>
-                                    ))}
+                                    {conditions.map(function (c) {
+                                        return (
+                                            <li key={c.id}>
+                                                <strong>{c.name}</strong>
+                                                <p>{c.text}</p>
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </section>
 
                             <section>
                                 <h2>Vårdkontakter</h2>
-                                {info.encounters.length === 0 && <p className="info">Inga vårdkontakter registrerade.</p>}
+                                {encounters.length === 0 && <p className="info">Inga vårdkontakter.</p>}
                                 <ul className="journal-list">
-                                    {info.encounters.map(e => (
-                                        <li key={e.id}>
-                                            <strong>{e.dateTime}</strong>
-                                            <small>
-                                                {[e.organization, e.location].filter(Boolean).join(', ')}
-                                                {e.practitionerName && ' – ' + e.practitionerName}
-                                            </small>
-                                            {e.observations.length === 0
-                                                ? <p className="info">Inga anteckningar.</p>
-                                                : (
-                                                    <ul className="notes">
-                                                        {e.observations.map(o => (
-                                                            <li key={o.id}>{o.description}</li>
-                                                        ))}
-                                                    </ul>
-                                                )}
-                                        </li>
-                                    ))}
+                                    {encounters.map(function (enc) {
+                                        const observations = enc.observations ? enc.observations : [];
+                                        return (
+                                            <li key={enc.id}>
+                                                <strong>{enc.dateTime}</strong>
+                                                <p>{enc.location} {enc.organization}</p>
+                                                <ul className="notes">
+                                                    {observations.map(function (o) {
+                                                        return <li key={o.id}>{o.description}</li>;
+                                                    })}
+                                                </ul>
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </section>
-                        </>
+                        </div>
                     )}
                 </div>
             )}

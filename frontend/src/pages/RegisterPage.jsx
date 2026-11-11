@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createUser } from '../api';
 
-export default function RegisterPage({goLogin}) {
+export default function RegisterPage({ goLogin }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [email, setEmail] = useState('');
@@ -25,34 +25,26 @@ export default function RegisterPage({goLogin}) {
         e.preventDefault();
         setMessage('');
 
-        const body = {
-            username: username,
-            password: password,
-            email: email,
-            firstName: firstName,
-            lastName: lastName,
-            role: role,
-            title: title,
-            personalNumber: personalNumber,
-        };
-
         try {
-            const id = await createUser(body);
-            setMessage('Skapad! userId=' + id);
+            await createUser({
+                username: username,
+                password: password,
+                email: email,
+                firstName: firstName,
+                lastName: lastName,
+                role: role,
+                title: title,
+                personalNumber: personalNumber,
+            });
             goLogin();
         } catch (err) {
             setMessage('Kunde inte skapa användare');
         }
     }
 
-    function goToLogin() {
-        goLogin();
-    }
-
     return (
         <form className="card" onSubmit={handleSubmit}>
             <h1>Skapa konto</h1>
-
             <input placeholder="Användarnamn" value={username} onChange={onUsernameChange} />
             <input type="password" placeholder="Lösenord" value={password} onChange={onPasswordChange} />
             <input placeholder="Email" value={email} onChange={onEmailChange} />
@@ -66,26 +58,16 @@ export default function RegisterPage({goLogin}) {
             </select>
 
             {role === 'PATIENT' && (
-                <input
-                    placeholder="Personnummer"
-                    value={personalNumber}
-                    onChange={onPersonalNumberChange}
-                />
+                <input placeholder="Personnummer" value={personalNumber} onChange={onPersonalNumberChange} />
             )}
 
             {(role === 'DOCTOR' || role === 'STAFF') && (
-                <input
-                    placeholder="Titel"
-                    value={title}
-                    onChange={onTitleChange}
-                />
+                <input placeholder="Titel" value={title} onChange={onTitleChange} />
             )}
 
             <button type="submit">Skapa</button>
-
-            {message !== '' && <p className="info">{message}</p>}
-
-            <button type="button" className="secondary" onClick={goToLogin}>
+            {message !== '' && <p className="error">{message}</p>}
+            <button type="button" className="secondary" onClick={goLogin}>
                 Till login
             </button>
         </form>

@@ -67,3 +67,7 @@ export function sendMessage(body) {
 export function markMessageRead(messageId, userId) {
     return post('/messages/' + messageId + '/read?userId=' + userId, {});
 }
+
+export function getAllPatients(){
+    return get('/patients/all');
+}
