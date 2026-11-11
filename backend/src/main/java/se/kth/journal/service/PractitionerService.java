@@ -2,17 +2,12 @@ package se.kth.journal.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import se.kth.journal.dto.CreateConditionDTO;
-import se.kth.journal.dto.CreateEncounterDTO;
-import se.kth.journal.dto.CreateObservationDTO;
-import se.kth.journal.dto.PractitionerDTO;
-import se.kth.journal.entity.Condition;
-import se.kth.journal.entity.Encounter;
-import se.kth.journal.entity.Observation;
-import se.kth.journal.entity.User;
+import se.kth.journal.dto.*;
+import se.kth.journal.entity.*;
 import se.kth.journal.repository.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -36,6 +31,11 @@ public class PractitionerService {
         return encounter.getId();
     }
 
+    public EncounterDTO getEncounterById(int id){
+        Encounter encounter = encounterRepository.findById(id).orElseThrow();
+        return Mapper.fromEncounterToDTO(encounter);
+    }
+
     public int createObservation(CreateObservationDTO dto){
         Observation observation = new Observation();
         observation.setDescription(dto.getText());
@@ -44,6 +44,11 @@ public class PractitionerService {
         observation.setEncounter(encounterRepository.findById(dto.getEncounterId()).orElseThrow());
         observationRepository.save(observation);
         return observation.getId();
+    }
+
+    public ObservationDTO getObservationById(int id){
+        Observation observation = observationRepository.findById(id).orElseThrow();
+        return Mapper.fromObservationToDTO(observation);
     }
 
     public int createCondition(CreateConditionDTO dto){
@@ -56,18 +61,26 @@ public class PractitionerService {
         return condition.getId();
     }
 
-    /**
-     * Alla läkare och övrig personal. Används av patienten för att välja
-     * vem ett meddelande ska skickas till.
-     */
+    public ConditionDTO getConditionById(int id){
+        Condition condition = conditionRepository.findById(id).orElseThrow();
+        return Mapper.fromConditionToDTO(condition);
+    }
+
+    public PractitionerDTO getPractitionerById(int id){
+        Practitioner practitioner = practitionerRepository.findById(id).orElseThrow();
+        return Mapper.fromPractitionerToDTO(practitioner);
+    }
+
     public List<PractitionerDTO> getAllPractitioners(){
-        return practitionerRepository.findAll().stream()
-                .filter(p -> p.getUser() != null)
-                .map(p -> {
-                    User u = p.getUser();
-                    return new PractitionerDTO(p.getId(), u.getId(), u.getFirstName(), u.getLastName(), p.getTitle(), u.getRole());
-                })
-                .sorted(Comparator.comparing(PractitionerDTO::getLastName, String.CASE_INSENSITIVE_ORDER))
-                .toList();
+        List<Practitioner> practitioners = practitionerRepository.findAll();
+        if (practitioners.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<PractitionerDTO> dtos = new ArrayList<>();
+        for (Practitioner practitioner:practitioners){
+            PractitionerDTO dto = Mapper.fromPractitionerToDTO(practitioner);
+            dtos.add(dto);
+        }
+        return dtos;
     }
 }

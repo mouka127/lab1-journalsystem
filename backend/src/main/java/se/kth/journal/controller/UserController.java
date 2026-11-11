@@ -7,7 +7,10 @@ import org.springframework.web.bind.annotation.*;
 import se.kth.journal.dto.CreateUserDTO;
 import se.kth.journal.dto.LoginDTO;
 import se.kth.journal.dto.LoginRequestDTO;
+import se.kth.journal.dto.UserDTO;
 import se.kth.journal.service.UserService;
+
+import java.util.List;
 
 @CrossOrigin
 @RestController
@@ -32,5 +35,15 @@ public class UserController {
         } catch (IllegalArgumentException e){
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    @GetMapping("/{id}")
+    public UserDTO findUserById(@PathVariable int id){
+        return userService.findUserById(id);
+    }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<UserDTO>> findAllUsers(){
+        return ResponseEntity.ok(userService.findAllUsers());
     }
 }

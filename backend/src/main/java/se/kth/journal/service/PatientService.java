@@ -13,51 +13,54 @@ import se.kth.journal.repository.EncounterRepository;
 import se.kth.journal.repository.ObservationRepository;
 import se.kth.journal.repository.PatientRepository;
 
+import javax.xml.stream.events.EndDocument;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
 public class PatientService {
     private final PatientRepository patientRepository;
     private final ConditionRepository conditionRepository;
-    private final ObservationRepository observationRepository;
     private final EncounterRepository encounterRepository;
 
     public List<PatientDTO> getAllPatients(){
-        List<Patient> patients = patientRepository.findAll();
-        if (patients.isEmpty()){
-            return new ArrayList<>();
-        }
         List<PatientDTO> dtos = new ArrayList<>();
-        for (Patient patient:patients){
-            PatientDTO dto = Mapper.fromPatientToDTO(patient);
-            dtos.add(dto);
+        for (Patient patient: patientRepository.findAll()){
+            dtos.add(Mapper.fromPatientToDTO(patient));
         }
         return dtos;
     }
 
     public PatientDTO getPatientById(int id){
         Patient patient = patientRepository.findById(id).orElse(null);
-        if (patient == null){
-            throw new IllegalArgumentException("Not found");
-        }
-        return Mapper.fromPatientToDTO(patient);
+
+        List<Condition> conditions = conditionRepository.findByPatient_Id(id);
+        List<Encounter> encounters = encounterRepository.findByPatient_IdOrderByDateTimeDesc(id);
+
+        return Mapper.fromPatientToDTO(patient, conditions, encounters);
     }
 
     public List<EncounterDTO> getEncountersByPatient(int id){
-        Encounter encounter = encounterRepository.findById(id).orElse(null);
-        if (encounter == null){
-            throw new IllegalArgumentException("Not found");
+        if (!patientRepository.existsById(id)){
+            throw new NoSuchElementException("Patient finns int");
         }
-        return Mapper.fromEncounterToDTO(encounter);
+        List<EncounterDTO> dtos = new ArrayList<>();
+        for (Encounter encounter: encounterRepository.findByPatient_IdOrderByDateTimeDesc(id)){
+            dtos.add(Mapper.fromEncounterToDTO(encounter));
+        }
+        return dtos;
     }
 
     public List<ConditionDTO> getConditionsByPatient(int id){
-        Condition condition = conditionRepository.findById(id).orElse(null);
-        if (condition == null){
-            throw new IllegalArgumentException("Not found");
+        if (!patientRepository.existsById(id)){
+            throw new NoSuchElementException("Patient finns inte");
         }
-        return Mapper.fromConditionToDTO(condition);
+        List<ConditionDTO> dtos = new ArrayList<>();
+        for (Condition condition : conditionRepository.findByPatient_Id(id)){
+            dtos.add(Mapper.fromConditionToDTO(condition));
+        }
+        return dtos;
     }
 }

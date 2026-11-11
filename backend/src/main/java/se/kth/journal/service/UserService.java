@@ -19,9 +19,6 @@ public class  UserService {
     private final UserRepository userRepository;
     private final PatientRepository patientRepository;
     private final PractitionerRepository practitionerRepository;
-    private final ConditionRepository conditionRepository;
-    private final EncounterRepository encounterRepository;
-    private final ObservationRepository observationRepository;
 
     @Transactional
     public int createUser(CreateUserDTO dto){
@@ -80,5 +77,22 @@ public class  UserService {
             });
         }
         return login;
+    }
+
+    public UserDTO findUserById(int id){
+        User user = userRepository.findById(id).orElseThrow();
+        return Mapper.fromUserToDTO(user);
+    }
+
+    public List<UserDTO> findAllUsers(){
+        List<User> users = userRepository.findAll();
+        if (users.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<UserDTO> dtos = new ArrayList<>();
+        for (User user:users){
+            dtos.add(Mapper.fromUserToDTO(user));
+        }
+        return dtos;
     }
 }
