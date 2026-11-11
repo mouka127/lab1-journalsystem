@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPatientInfo } from '../api';
-import MessagesPanel from './MessagesPanel';
+import MessagesPanel from '../components/MessagesPanel.jsx';
 
 export default function PatientPage({ user, onLogout }) {
     const [tab, setTab] = useState('journal');

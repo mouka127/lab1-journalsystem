@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMessages, getPractitioners, sendMessage } from '../api';
+import { getMessages, getPractitioners, sendMessage } from '../api.js';
 
 export default function MessagesPanel({ user }) {
     const isPatient = user.role === 'PATIENT';
