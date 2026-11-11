@@ -87,7 +87,6 @@ public class Mapper {
         return dto;
     }
 
-    /** Bara personuppgifter (utan journalrader). */
     public static PatientDTO fromPatientToDTO(Patient patient) {
         User user = patient.getUser();
         PatientDTO dto = new PatientDTO();
@@ -102,7 +101,6 @@ public class Mapper {
         return dto;
     }
 
-    /** Full journal: personuppgifter + diagnoser + vårdkontakter. */
     public static PatientDTO fromPatientToDTO(Patient patient, List<Condition> conditions, List<Encounter> encounters) {
 
         PatientDTO dto = fromPatientToDTO(patient);

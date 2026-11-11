@@ -32,7 +32,7 @@ public class PatientController {
         }
     }
 
-    @GetMapping("/encounters/{id}")
+    @GetMapping("/{id}/encounters")
     public ResponseEntity<List<EncounterDTO>> getEncountersByPatient(@PathVariable int id){
         try {
             return ResponseEntity.ok().body(patientService.getEncountersByPatient(id));
@@ -41,7 +41,7 @@ public class PatientController {
         }
     }
 
-    @GetMapping("/conditions/{id}")
+    @GetMapping("/{id}/conditions")
     public ResponseEntity<List<ConditionDTO>> getConditionsByPatient(@PathVariable int id){
         try {
             return ResponseEntity.ok().body(patientService.getConditionsByPatient(id));

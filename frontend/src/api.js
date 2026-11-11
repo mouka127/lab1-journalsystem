@@ -11,7 +11,6 @@ async function post(path, body) {
         throw new Error('Request failed: ' + res.status);
     }
 
-    // vissa endpoints returnerar tom body
     const text = await res.text();
     if (text === '') {
         return null;

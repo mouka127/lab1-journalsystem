@@ -10,10 +10,8 @@ import se.kth.journal.entity.Encounter;
 import se.kth.journal.entity.Patient;
 import se.kth.journal.repository.ConditionRepository;
 import se.kth.journal.repository.EncounterRepository;
-import se.kth.journal.repository.ObservationRepository;
 import se.kth.journal.repository.PatientRepository;
 
-import javax.xml.stream.events.EndDocument;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -34,7 +32,7 @@ public class PatientService {
     }
 
     public PatientDTO getPatientById(int id){
-        Patient patient = patientRepository.findById(id).orElse(null);
+        Patient patient = patientRepository.findById(id).orElseThrow();
 
         List<Condition> conditions = conditionRepository.findByPatient_Id(id);
         List<Encounter> encounters = encounterRepository.findByPatient_IdOrderByDateTimeDesc(id);

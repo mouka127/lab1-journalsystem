@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SendMessageDTO {
-    private int senderId;      // userId för avsändaren
-    private int recipientId;   // userId för mottagaren
+    private int senderId;
+    private int recipientId;
     private String content;
 }

@@ -5,11 +5,15 @@ import DoctorPage from './pages/DoctorPage';
 import PatientPage from "./pages/PatientPage.jsx";
 
 export default function App() {
-  const saved = localStorage.getItem('user');
-
   let startUser = null;
-  if (saved !== null) {
-    startUser = JSON.parse(saved);
+  try{
+    const saved = localStorage.getItem('user');
+    if (saved!== null){
+      startUser = JSON.parse(saved);
+    }
+  } catch (err){
+    localStorage.removeItem('user');
+    startUser = null;
   }
 
   const [user, setUser] = useState(startUser);

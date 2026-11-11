@@ -55,6 +55,9 @@ export default function DoctorPage({ user, onLogout }) {
             });
             setEncounterId(String(id));
             setInfo('Encounter skapad: ' + id);
+            if (patientId !== ''){
+                loadPatient();
+            }
         } catch (err) {
             setInfo('Kunde inte skapa encounter');
         }
@@ -72,8 +75,14 @@ export default function DoctorPage({ user, onLogout }) {
                 practitionerId: practitionerId,
             });
             setInfo('Observation skapad: ' + id);
+            if (patientId !== ''){
+                loadPatient();
+            }
         } catch (err) {
             setInfo('Kunde inte skapa notering');
+            if (patientId !== ''){
+                loadPatient();
+            }
         }
     }
 
@@ -89,8 +98,14 @@ export default function DoctorPage({ user, onLogout }) {
                 practitionerId: practitionerId,
             });
             setInfo('Diagnos skapad: ' + id);
+            if (patientId!==''){
+                loadPatient();
+            }
         } catch (err) {
             setInfo('Kunde inte skapa diagnos');
+            if (patientId!==''){
+                loadPatient();
+            }
         }
     }
 

@@ -39,6 +39,7 @@ export default function RegisterPage({goLogin}) {
         try {
             const id = await createUser(body);
             setMessage('Skapad! userId=' + id);
+            goLogin();
         } catch (err) {
             setMessage('Kunde inte skapa användare');
         }
@@ -89,4 +90,4 @@ export default function RegisterPage({goLogin}) {
             </button>
         </form>
     );
-}
+}

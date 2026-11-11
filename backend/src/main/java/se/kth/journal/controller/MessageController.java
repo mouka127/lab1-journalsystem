@@ -1,6 +1,5 @@
 package se.kth.journal.controller;
 
-import ch.qos.logback.core.pattern.util.RegularEscapeUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,38 +16,38 @@ import java.util.NoSuchElementException;
 @RequiredArgsConstructor
 @RequestMapping("api/messages")
 public class MessageController {
+
     private final MessagingService messagingService;
 
     @PostMapping("/send")
-    public ResponseEntity<Integer> send(@RequestBody SendMessageDTO dto){
+    public ResponseEntity<Integer> send(@RequestBody SendMessageDTO dto) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(messagingService.sendMessage(dto));
-        } catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
-        } catch (NoSuchElementException e){
+        } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<List<MessageDTO>> getMessages(@PathVariable int userId){
+    public ResponseEntity<List<MessageDTO>> getMessages(@PathVariable int userId) {
         try {
             return ResponseEntity.ok(messagingService.getMessagesForUser(userId));
-        } catch (NoSuchElementException e){
+        } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
     @PostMapping("/{id}/read")
-    public ResponseEntity<Void> markRead(@PathVariable int id, @RequestParam int userId){
+    public ResponseEntity<Void> markRead(@PathVariable int id, @RequestParam int userId) {
         try {
             messagingService.markAsRead(id, userId);
             return ResponseEntity.ok().build();
-        } catch (IllegalArgumentException e){
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
-        } catch (NoSuchElementException e){
+        } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
         }
     }
-
 }
