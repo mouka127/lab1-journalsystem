@@ -13,7 +13,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class PatientInfoDTO {
+public class PatientDTO {
     private int patientId;
     private int userId;
     private String firstName;

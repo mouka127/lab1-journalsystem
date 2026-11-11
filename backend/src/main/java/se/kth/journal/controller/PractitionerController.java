@@ -38,13 +38,4 @@ public class PractitionerController {
     public ResponseEntity<List<PractitionerDTO>> getAllPractitioners(){
         return ResponseEntity.ok(practitionerService.getAllPractitioners());
     }
-
-    @GetMapping("/patients/{id}")
-    public ResponseEntity<PatientInfoDTO> getPatient(@PathVariable int id){
-        try {
-            return ResponseEntity.ok(userService.getPatientInfo(id));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
 }

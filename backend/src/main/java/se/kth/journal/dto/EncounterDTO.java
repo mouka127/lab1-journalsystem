@@ -20,5 +20,6 @@ public class EncounterDTO {
     private String location;
     private String organization;
     private String practitionerName;
+    private String patientName;
     private List<ObservationDTO> observations;
 }
