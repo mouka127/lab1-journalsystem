@@ -1,23 +1,25 @@
 import { useEffect, useState } from 'react';
-import { getMessages, getPractitioners, sendMessage } from '../api';
+import {
+    createThread,
+    sendMessage,
+    getThreadsForPatient,
+    getThreadsForPractitioner,
+    getMessagesInThread,
+    getPractitioners,
+} from '../api';
 
 export default function MessagesPanel({ user }) {
     const isPatient = user.role === 'PATIENT';
 
-    const [messages, setMessages] = useState([]);
-    const [practitioners, setPractitioners] = useState([]);
-    const [recipientId, setRecipientId] = useState('');
+    const [threads, setThreads] = useState([]);
+    const [selectedThreadId, setSelectedThreadId] = useState('');
+    const [chat, setChat] = useState([]);
     const [text, setText] = useState('');
     const [error, setError] = useState('');
 
-    async function loadMessages() {
-        try {
-            const list = await getMessages(user.userId);
-            setMessages(list);
-        } catch (err) {
-            setError('Kunde inte hämta meddelanden');
-        }
-    }
+    const [practitioners, setPractitioners] = useState([]);
+    const [partnerId, setPartnerId] = useState('');
+    const [subject, setSubject] = useState('');
 
     async function loadPractitioners() {
         if (!isPatient) {
@@ -31,77 +33,139 @@ export default function MessagesPanel({ user }) {
         }
     }
 
+    async function openThread(threadId) {
+        setSelectedThreadId(String(threadId));
+        setError('');
+        try {
+            const list = await getMessagesInThread(threadId);
+            setChat(list);
+        } catch (err) {
+            setError('Kunde inte hämta meddelanden');
+            setChat([]);
+        }
+    }
+
     useEffect(function () {
-        loadMessages();
+        loadThreads();
         loadPractitioners();
     }, []);
 
-    function onRecipientChange(e) {
-        setRecipientId(e.target.value);
-    }
-
     function onTextChange(e) {
         setText(e.target.value);
+    }
+
+    function onPartnerChange(e) {
+        setPartnerId(e.target.value);
+    }
+
+    function onSubjectChange(e) {
+        setSubject(e.target.value);
     }
 
     async function handleSend(e) {
         e.preventDefault();
         setError('');
 
-        if (text.trim() === '' || recipientId === '') {
-            setError('Välj mottagare och skriv ett meddelande');
+        if (selectedThreadId === '') {
+            setError('Välj en tråd först');
+            return;
+        }
+
+        if (text.trim() === '') {
+            setError('Skriv ett meddelande');
             return;
         }
 
         try {
             await sendMessage({
+                threadId: Number(selectedThreadId),
                 senderId: user.userId,
-                recipientId: Number(recipientId),
                 content: text,
             });
             setText('');
-            loadMessages();
+            openThread(selectedThreadId);
         } catch (err) {
-            setError('Meddelandet kunde inte skickas');
+            setError('Kunde inte skicka');
         }
     }
 
-    // Patienter som skrivit till läkare/personal (för svars-dropdown)
-    const replyPatients = [];
-    if (!isPatient) {
-        for (let i = 0; i < messages.length; i++) {
-            const m = messages[i];
-            if (m.senderRole === 'PATIENT') {
-                let alreadyAdded = false;
-                for (let j = 0; j < replyPatients.length; j++) {
-                    if (replyPatients[j].userId === m.senderId) {
-                        alreadyAdded = true;
-                    }
-                }
-                if (!alreadyAdded) {
-                    replyPatients.push({
-                        userId: m.senderId,
-                        name: m.senderName,
-                    });
-                }
-            }
+    async function handleCreateThread(e) {
+        e.preventDefault();
+        setError('');
+
+        if (!isPatient) {
+            setError('Bara patienter kan starta en tråd');
+            return;
+        }
+
+        if (partnerId === '' || subject.trim() === '') {
+            setError('Välj läkare/personal och skriv ämne');
+            return;
+        }
+
+        try {
+            const threadId = await createThread({
+                patientId: user.patientId,
+                practitionerId: Number(partnerId),
+                subject: subject,
+            });
+
+            setSubject('');
+            setPartnerId('');
+            await loadThreads();
+            openThread(threadId);
+        } catch (err) {
+            setError('Kunde inte skapa tråd');
         }
     }
 
-    const messageItems = [];
-    if (messages.length === 0) {
-        messageItems.push(
-            <li className="info">Inga meddelanden ännu.</li>
-        );
+    const threadButtons = [];
+    if (threads.length === 0) {
+        threadButtons.push(<p className="info">Inga trådar ännu.</p>);
     } else {
-        for (let i = 0; i < messages.length; i++) {
-            const m = messages[i];
-            messageItems.push(
-                <li>
-                    <strong>{m.senderName}</strong> → {m.recipientName}
+        for (let i = 0; i < threads.length; i++) {
+            const t = threads[i];
+
+            let title = t.subject;
+            if (isPatient) {
+                title = t.subject + ' — ' + t.practitionerName;
+            } else {
+                title = t.subject + ' — ' + t.patientName;
+            }
+
+            let btnClass = '';
+            if (String(t.id) === selectedThreadId) {
+                btnClass = 'active';
+            }
+
+            threadButtons.push(
+                <button
+                    type="button"
+                    className={btnClass}
+                    onClick={function () {
+                        openThread(t.id);
+                    }}
+                >
+                    {title}
+                </button>
+            );
+        }
+    }
+
+    const chatItems = [];
+    if (selectedThreadId === '') {
+        chatItems.push(<p className="info">Välj en tråd till vänster.</p>);
+    } else if (chat.length === 0) {
+        chatItems.push(<p className="info">Inga meddelanden i tråden.</p>);
+    } else {
+        for (let i = 0; i < chat.length; i++) {
+            const m = chat[i];
+            chatItems.push(
+                <div className="chat-bubble">
+                    <strong>{m.senderName}</strong>
                     <p>{m.content}</p>
                     <small>{m.sentAt}</small>
-                </li>
+                </div>
             );
         }
     }
@@ -110,59 +174,68 @@ export default function MessagesPanel({ user }) {
     for (let i = 0; i < practitioners.length; i++) {
         const p = practitioners[i];
         practitionerOptions.push(
-            <option value={p.userId}>
-                {p.firstName} {p.lastName} ({p.title || p.role})
+            <option value={p.practitionerId}>
+                {p.firstName} {p.lastName}
             </option>
         );
     }
 
-    const patientOptions = [];
-    for (let i = 0; i < replyPatients.length; i++) {
-        const p = replyPatients[i];
-        patientOptions.push(
-            <option value={p.userId}>
-                {p.name}
-            </option>
+    let errorBox = null;
+    if (error !== '') {
+        errorBox = <p className="error">{error}</p>;
+    }
+
+    let sendForm = null;
+    if (selectedThreadId !== '') {
+        sendForm = (
+            <form className="stack" onSubmit={handleSend}>
+        <textarea
+            value={text}
+            onChange={onTextChange}
+            placeholder="Skriv meddelande"
+        />
+                <button type="submit">Skicka</button>
+            </form>
+        );
+    }
+
+    let newThreadForm = null;
+    if (isPatient) {
+        newThreadForm = (
+            <form className="stack" onSubmit={handleCreateThread}>
+                <h3>Ny tråd</h3>
+                <select value={partnerId} onChange={onPartnerChange}>
+                    <option value="">Välj läkare/personal</option>
+                    {practitionerOptions}
+                </select>
+                <input
+                    placeholder="Ämne"
+                    value={subject}
+                    onChange={onSubjectChange}
+                />
+                <button type="submit">Skapa tråd</button>
+            </form>
         );
     }
 
     return (
         <div className="stack">
             <h2>Meddelanden</h2>
-            {error !== '' && <p className="error">{error}</p>}
+            {errorBox}
 
-            <button type="button" className="secondary" onClick={loadMessages}>
-                Uppdatera
-            </button>
+            <div className="messages-layout">
+                <aside className="messages-sidebar">
+                    <h3>Trådar</h3>
+                    {threadButtons}
+                </aside>
 
-            <ul className="journal-list">
-                {messageItems}
-            </ul>
+                <section className="messages-chat">
+                    {chatItems}
+                    {sendForm}
+                </section>
+            </div>
 
-            <form className="stack" onSubmit={handleSend}>
-                <h3>{isPatient ? 'Skicka meddelande' : 'Svara patient'}</h3>
-
-                {isPatient && (
-                    <select value={recipientId} onChange={onRecipientChange}>
-                        <option value="">Välj läkare/personal</option>
-                        {practitionerOptions}
-                    </select>
-                )}
-
-                {!isPatient && (
-                    <select value={recipientId} onChange={onRecipientChange}>
-                        <option value="">Välj patient att svara</option>
-                        {patientOptions}
-                    </select>
-                )}
-
-                <textarea
-                    value={text}
-                    onChange={onTextChange}
-                    placeholder="Skriv meddelande"
-                />
-                <button type="submit">Skicka</button>
-            </form>
+            {newThreadForm}
         </div>
     );
 }

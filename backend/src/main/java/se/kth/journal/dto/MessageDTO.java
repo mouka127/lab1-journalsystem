@@ -18,13 +18,7 @@ public class MessageDTO {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime sentAt;
 
-    private boolean read;
-
+    private int threadId;
     private int senderId;
     private String senderName;
-    private Role senderRole;
-
-    private int recipientId;
-    private String recipientName;
-    private Role recipientRole;
 }

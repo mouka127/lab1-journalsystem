@@ -7,12 +7,8 @@ export default function PatientsPage({ onOpenPatient }) {
 
     useEffect(function () {
         getAllPatients()
-            .then(function (list) {
-                setPatients(list);
-            })
-            .catch(function () {
-                setError('Kunde inte hämta patienter');
-            });
+            .then(function (list) { setPatients(list); })
+            .catch(function () { setError('Kunde inte hämta patienter'); });
     }, []);
 
     const patientItems = [];
@@ -23,15 +19,11 @@ export default function PatientsPage({ onOpenPatient }) {
             const p = patients[i];
             patientItems.push(
                 <li>
-                    <strong>
-                        {p.firstName} {p.lastName}
-                    </strong>
+                    <strong>{p.firstName} {p.lastName}</strong>
                     <p>Personnr: {p.personalNumber}</p>
                     <button
                         type="button"
-                        onClick={function () {
-                            onOpenPatient(p.patientId);
-                        }}
+                        onClick={function () { onOpenPatient(p.patientId); }}
                     >
                         Visa journal
                     </button>

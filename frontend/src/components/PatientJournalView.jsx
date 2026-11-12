@@ -4,12 +4,12 @@ export default function PatientJournalView({ patientInfo }) {
     }
 
     let conditions = [];
-    if (patientInfo.conditions !== undefined && patientInfo.conditions !== null) {
+    if (patientInfo.conditions !== null && patientInfo.conditions !== undefined) {
         conditions = patientInfo.conditions;
     }
 
     let encounters = [];
-    if (patientInfo.encounters !== undefined && patientInfo.encounters !== null) {
+    if (patientInfo.encounters !== null && patientInfo.encounters !== undefined) {
         encounters = patientInfo.encounters;
     }
 
@@ -34,24 +34,20 @@ export default function PatientJournalView({ patientInfo }) {
     } else {
         for (let i = 0; i < encounters.length; i++) {
             const enc = encounters[i];
-
             let observations = [];
-            if (enc.observations !== undefined && enc.observations !== null) {
+            if (enc.observations !== null && enc.observations !== undefined) {
                 observations = enc.observations;
             }
 
             const observationItems = [];
             for (let j = 0; j < observations.length; j++) {
-                const o = observations[j];
-                observationItems.push(<li>{o.description}</li>);
+                observationItems.push(<li>{observations[j].description}</li>);
             }
 
             encounterItems.push(
                 <li>
                     <strong>{enc.dateTime}</strong>
-                    <p>
-                        {enc.location} {enc.organization}
-                    </p>
+                    <p>{enc.location} {enc.organization}</p>
                     <ul className="notes">{observationItems}</ul>
                 </li>
             );
@@ -60,9 +56,7 @@ export default function PatientJournalView({ patientInfo }) {
 
     return (
         <div className="stack">
-            <h2>
-                {patientInfo.firstName} {patientInfo.lastName}
-            </h2>
+            <h2>{patientInfo.firstName} {patientInfo.lastName}</h2>
             <p>{patientInfo.personalNumber}</p>
             <p>{patientInfo.email}</p>
 

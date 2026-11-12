@@ -39,9 +39,7 @@ export default function DoctorPage({ user, onLogout }) {
     }
 
     if (page === 'journal') {
-        content = (
-            <CreateJournalPage user={user} selectedPatientId={selectedPatientId} />
-        );
+        content = <CreateJournalPage user={user} selectedPatientId={selectedPatientId} />;
     }
 
     if (page === 'messages') {

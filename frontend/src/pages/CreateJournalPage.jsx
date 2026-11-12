@@ -26,12 +26,8 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
 
     useEffect(function () {
         getAllPatients()
-            .then(function (list) {
-                setPatients(list);
-            })
-            .catch(function () {
-                setInfo('Kunde inte hämta patienter');
-            });
+            .then(function (list) { setPatients(list); })
+            .catch(function () { setInfo('Kunde inte hämta patienter'); });
     }, []);
 
     useEffect(function () {
@@ -39,39 +35,17 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
             setPatientInfo(null);
             return;
         }
-
         getPatientInfo(Number(patientId))
-            .then(function (data) {
-                setPatientInfo(data);
-            })
-            .catch(function () {
-                setInfo('Kunde inte hämta patient');
-            });
+            .then(function (data) { setPatientInfo(data); })
+            .catch(function () { setInfo('Kunde inte hämta patient'); });
     }, [patientId]);
 
-    function onPatientChange(e) {
-        setPatientId(e.target.value);
-    }
-
-    function onLocationChange(e) {
-        setLocation(e.target.value);
-    }
-
-    function onOrganizationChange(e) {
-        setOrganization(e.target.value);
-    }
-
-    function onNoteChange(e) {
-        setNote(e.target.value);
-    }
-
-    function onDiagNameChange(e) {
-        setDiagName(e.target.value);
-    }
-
-    function onDiagTextChange(e) {
-        setDiagText(e.target.value);
-    }
+    function onPatientChange(e) { setPatientId(e.target.value); }
+    function onLocationChange(e) { setLocation(e.target.value); }
+    function onOrganizationChange(e) { setOrganization(e.target.value); }
+    function onNoteChange(e) { setNote(e.target.value); }
+    function onDiagNameChange(e) { setDiagName(e.target.value); }
+    function onDiagTextChange(e) { setDiagText(e.target.value); }
 
     async function handleCreateJournal(e) {
         e.preventDefault();
@@ -104,15 +78,13 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
                 practitionerId: user.practitionerId,
             });
 
-            setInfo('Journal skapad (encounter ' + newEncounterId + ')');
+            setInfo('Journal skapad');
             setLocation('');
             setOrganization('');
             setNote('');
             setDiagName('');
             setDiagText('');
-
-            const data = await getPatientInfo(Number(patientId));
-            setPatientInfo(data);
+            setPatientInfo(await getPatientInfo(Number(patientId)));
         } catch (err) {
             setInfo('Kunde inte skapa journal');
         }
@@ -146,7 +118,6 @@ export default function CreateJournalPage({ user, selectedPatientId }) {
                         {patientOptions}
                     </select>
                 </label>
-
                 <input placeholder="Plats" value={location} onChange={onLocationChange} />
                 <input placeholder="Organisation" value={organization} onChange={onOrganizationChange} />
                 <textarea placeholder="Notering" value={note} onChange={onNoteChange} />

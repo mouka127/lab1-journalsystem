@@ -6,23 +6,14 @@ export default function LoginPage({ onLogin, goRegister }) {
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
 
-    function onUsernameChange(e) {
-        setUsername(e.target.value);
-    }
-
-    function onPasswordChange(e) {
-        setPassword(e.target.value);
-    }
+    function onUsernameChange(e) { setUsername(e.target.value); }
+    function onPasswordChange(e) { setPassword(e.target.value); }
 
     async function handleSubmit(e) {
         e.preventDefault();
         setError('');
-
         try {
-            const user = await login({
-                username: username,
-                password: password,
-            });
+            const user = await login({ username: username, password: password });
             onLogin(user);
         } catch (err) {
             setError('Fel användarnamn eller lösenord');
@@ -41,9 +32,7 @@ export default function LoginPage({ onLogin, goRegister }) {
             <input type="password" placeholder="Lösenord" value={password} onChange={onPasswordChange} />
             <button type="submit">Logga in</button>
             {errorBox}
-            <button type="button" className="secondary" onClick={goRegister}>
-                Skapa konto
-            </button>
+            <button type="button" className="secondary" onClick={goRegister}>Skapa konto</button>
         </form>
     );
 }

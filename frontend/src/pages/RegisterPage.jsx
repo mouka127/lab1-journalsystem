@@ -24,7 +24,6 @@ export default function RegisterPage({ goLogin }) {
     async function handleSubmit(e) {
         e.preventDefault();
         setMessage('');
-
         try {
             await createUser({
                 username: username,
@@ -45,20 +44,12 @@ export default function RegisterPage({ goLogin }) {
     let extraField = null;
     if (role === 'PATIENT') {
         extraField = (
-            <input
-                placeholder="Personnummer"
-                value={personalNumber}
-                onChange={onPersonalNumberChange}
-            />
+            <input placeholder="Personnummer" value={personalNumber} onChange={onPersonalNumberChange} />
         );
     }
     if (role === 'DOCTOR' || role === 'STAFF') {
         extraField = (
-            <input
-                placeholder="Titel"
-                value={title}
-                onChange={onTitleChange}
-            />
+            <input placeholder="Titel" value={title} onChange={onTitleChange} />
         );
     }
 
@@ -75,20 +66,15 @@ export default function RegisterPage({ goLogin }) {
             <input placeholder="Email" value={email} onChange={onEmailChange} />
             <input placeholder="Förnamn" value={firstName} onChange={onFirstNameChange} />
             <input placeholder="Efternamn" value={lastName} onChange={onLastNameChange} />
-
             <select value={role} onChange={onRoleChange}>
                 <option value="PATIENT">Patient</option>
                 <option value="DOCTOR">Läkare</option>
                 <option value="STAFF">Personal</option>
             </select>
-
             {extraField}
-
             <button type="submit">Skapa</button>
             {messageBox}
-            <button type="button" className="secondary" onClick={goLogin}>
-                Till login
-            </button>
+            <button type="button" className="secondary" onClick={goLogin}>Till login</button>
         </form>
     );
 }

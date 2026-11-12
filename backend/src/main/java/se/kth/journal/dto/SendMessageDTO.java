@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SendMessageDTO {
     private int senderId;
-    private int recipientId;
+    private int threadId;
     private String content;
 }

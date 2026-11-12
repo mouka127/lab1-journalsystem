@@ -3,13 +3,9 @@ package se.kth.journal.service;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import se.kth.journal.dto.MessageDTO;
-import se.kth.journal.dto.SendMessageDTO;
-import se.kth.journal.entity.Message;
-import se.kth.journal.entity.Role;
-import se.kth.journal.entity.User;
-import se.kth.journal.repository.MessageRepository;
-import se.kth.journal.repository.UserRepository;
+import se.kth.journal.dto.*;
+import se.kth.journal.entity.*;
+import se.kth.journal.repository.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,7 +17,28 @@ import java.util.NoSuchElementException;
 public class MessagingService {
 
     private final MessageRepository messageRepository;
+    private final MessageThreadRepository messageThreadRepository;
+    private final PatientRepository patientRepository;
+    private final PractitionerRepository practitionerRepository;
     private final UserRepository userRepository;
+
+    @Transactional
+    public int createThread(CreateMessageThreadDTO dto) {
+        Patient patient = patientRepository.findById(dto.getPatientId()).orElse(null);
+        Practitioner practitioner = practitionerRepository.findById(dto.getPractitionerId()).orElse(null);
+
+        if (patient == null || practitioner == null) {
+            throw new NoSuchElementException("Patient eller practitioner finns inte");
+        }
+
+        MessageThread thread = new MessageThread();
+        thread.setPatient(patient);
+        thread.setPractitioner(practitioner);
+        thread.setSubject(dto.getSubject());
+        messageThreadRepository.save(thread);
+
+        return thread.getId();
+    }
 
     @Transactional
     public int sendMessage(SendMessageDTO dto) {
@@ -29,68 +46,51 @@ public class MessagingService {
         if (dto.getContent() != null) {
             content = dto.getContent().trim();
         }
-
         if (content.isEmpty()) {
             throw new IllegalArgumentException("Meddelandet är tomt");
         }
-        if (dto.getSenderId() == dto.getRecipientId()) {
-            throw new IllegalArgumentException("Kan inte skicka till sig själv");
-        }
 
+        MessageThread thread = messageThreadRepository.findById(dto.getThreadId()).orElse(null);
         User sender = userRepository.findById(dto.getSenderId()).orElse(null);
-        User recipient = userRepository.findById(dto.getRecipientId()).orElse(null);
 
-        if (sender == null || recipient == null) {
-            throw new NoSuchElementException("Avsändare eller mottagare finns inte");
-        }
-
-        if (sender.getRole() == Role.PATIENT && recipient.getRole() == Role.PATIENT) {
-            throw new IllegalArgumentException("En patient kan bara skicka till läkare eller personal");
-        }
-
-        if (sender.getRole() != Role.PATIENT) {
-            boolean patientWroteBefore = messageRepository.existsBySender_IdAndRecipient_Id(recipient.getId(), sender.getId());
-            if (recipient.getRole() != Role.PATIENT || !patientWroteBefore) {
-                throw new IllegalArgumentException("Läkare och personal kan bara svara på meddelanden från patienter");
-            }
+        if (thread == null || sender == null) {
+            throw new NoSuchElementException("Tråd eller avsändare finns inte");
         }
 
         Message message = new Message();
         message.setContent(content);
         message.setSentAt(LocalDateTime.now());
-        message.setRead(false);
+        message.setThread(thread);
         message.setSender(sender);
-        message.setRecipient(recipient);
         messageRepository.save(message);
 
         return message.getId();
     }
 
-    public List<MessageDTO> getMessagesForUser(int userId) {
-        if (!userRepository.existsById(userId)) {
-            throw new NoSuchElementException("Användaren finns inte");
+    public List<MessageThreadDTO> getThreadsForPatient(int patientId) {
+        List<MessageThread> threads = messageThreadRepository.findByPatient_Id(patientId);
+        List<MessageThreadDTO> result = new ArrayList<>();
+        for (int i = 0; i < threads.size(); i++) {
+            result.add(Mapper.fromMessageThreadToDTO(threads.get(i)));
         }
-
-        List<Message> messages = messageRepository.findBySender_IdOrRecipient_IdOrderBySentAtAsc(userId, userId);
-
-        List<MessageDTO> dtos = new ArrayList<>();
-        for (Message message : messages) {
-            dtos.add(Mapper.fromMessageToDTO(message));
-        }
-        return dtos;
+        return result;
     }
 
-    @Transactional
-    public void markAsRead(int messageId, int userId) {
-        Message message = messageRepository.findById(messageId).orElse(null);
-        if (message == null) {
-            throw new NoSuchElementException("Meddelandet finns inte");
+    public List<MessageThreadDTO> getThreadsForPractitioner(int practitionerId) {
+        List<MessageThread> threads = messageThreadRepository.findByPractitioner_Id(practitionerId);
+        List<MessageThreadDTO> result = new ArrayList<>();
+        for (int i = 0; i < threads.size(); i++) {
+            result.add(Mapper.fromMessageThreadToDTO(threads.get(i)));
         }
-        if (message.getRecipient().getId() != userId) {
-            throw new IllegalArgumentException("Bara mottagaren kan markera som läst");
-        }
+        return result;
+    }
 
-        message.setRead(true);
-        messageRepository.save(message);
+    public List<MessageDTO> getMessagesInThread(int threadId) {
+        List<Message> messages = messageRepository.findByThread_IdOrderBySentAtAsc(threadId);
+        List<MessageDTO> result = new ArrayList<>();
+        for (int i = 0; i < messages.size(); i++) {
+            result.add(Mapper.fromMessageToDTO(messages.get(i)));
+        }
+        return result;
     }
 }

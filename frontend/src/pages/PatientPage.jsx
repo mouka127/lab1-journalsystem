@@ -8,26 +8,14 @@ export default function PatientPage({ user, onLogout }) {
     const [info, setInfo] = useState(null);
     const [error, setError] = useState('');
 
-    async function loadJournal() {
-        try {
-            const data = await getPatientInfo(user.patientId);
-            setInfo(data);
-        } catch (err) {
-            setError('Kunde inte hämta din journal');
-        }
-    }
-
     useEffect(function () {
-        loadJournal();
+        getPatientInfo(user.patientId)
+            .then(function (data) { setInfo(data); })
+            .catch(function () { setError('Kunde inte hämta din journal'); });
     }, []);
 
-    function showJournal() {
-        setTab('journal');
-    }
-
-    function showMessages() {
-        setTab('messages');
-    }
+    function showJournal() { setTab('journal'); }
+    function showMessages() { setTab('messages'); }
 
     let journalClass = 'tab';
     if (tab === 'journal') {
@@ -69,18 +57,12 @@ export default function PatientPage({ user, onLogout }) {
         <div className="card wide stack">
             <div className="row spread">
                 <h1>Hej {user.firstName}</h1>
-                <button type="button" className="secondary" onClick={onLogout}>
-                    Logga ut
-                </button>
+                <button type="button" className="secondary" onClick={onLogout}>Logga ut</button>
             </div>
 
             <div className="tabs">
-                <button type="button" className={journalClass} onClick={showJournal}>
-                    Min journal
-                </button>
-                <button type="button" className={messagesClass} onClick={showMessages}>
-                    Meddelanden
-                </button>
+                <button type="button" className={journalClass} onClick={showJournal}>Min journal</button>
+                <button type="button" className={messagesClass} onClick={showMessages}>Meddelanden</button>
             </div>
 
             {content}

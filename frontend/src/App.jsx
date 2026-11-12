@@ -2,22 +2,27 @@ import { useState } from 'react';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DoctorPage from './pages/DoctorPage';
-import PatientPage from "./pages/PatientPage.jsx";
+import PatientPage from './pages/PatientPage';
 
 export default function App() {
   let startUser = null;
-  try{
+  try {
     const saved = localStorage.getItem('user');
-    if (saved!== null){
+    if (saved !== null) {
       startUser = JSON.parse(saved);
     }
-  } catch (err){
+  } catch (err) {
     localStorage.removeItem('user');
     startUser = null;
   }
 
+  let startPage = 'login';
+  if (startUser !== null) {
+    startPage = 'home';
+  }
+
   const [user, setUser] = useState(startUser);
-  const [page, setPage] = useState(startUser ? 'home' : 'login');
+  const [page, setPage] = useState(startPage);
 
   function handleLogin(loginDto) {
     localStorage.setItem('user', JSON.stringify(loginDto));
@@ -51,7 +56,5 @@ export default function App() {
     return <DoctorPage user={user} onLogout={logout} />;
   }
 
-  return (
-      <PatientPage user={user} onLogout={logout} />
-  );
+  return <PatientPage user={user} onLogout={logout} />;
 }

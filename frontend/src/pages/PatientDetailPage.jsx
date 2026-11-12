@@ -9,12 +9,8 @@ export default function PatientDetailPage({ patientId, onBack, onCreateJournal }
     useEffect(function () {
         setPatientInfo(null);
         getPatientInfo(patientId)
-            .then(function (data) {
-                setPatientInfo(data);
-            })
-            .catch(function () {
-                setError('Kunde inte hämta patient');
-            });
+            .then(function (data) { setPatientInfo(data); })
+            .catch(function () { setError('Kunde inte hämta patient'); });
     }, [patientId]);
 
     let errorBox = null;

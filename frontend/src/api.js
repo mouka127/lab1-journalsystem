@@ -20,11 +20,9 @@ async function post(path, body) {
 
 async function get(path) {
     const res = await fetch(API + path);
-
     if (!res.ok) {
         throw new Error('Request failed: ' + res.status);
     }
-
     return res.json();
 }
 
@@ -52,22 +50,30 @@ export function getPatientInfo(patientId) {
     return get('/patients/' + patientId);
 }
 
-export function getMessages(userId) {
-    return get('/messages/' + userId);
+export function getAllPatients() {
+    return get('/patients/all');
 }
 
 export function getPractitioners() {
     return get('/practitioners/all');
 }
 
+export function createThread(body) {
+    return post('/messages/threads/new', body);
+}
+
 export function sendMessage(body) {
     return post('/messages/send', body);
 }
 
-export function markMessageRead(messageId, userId) {
-    return post('/messages/' + messageId + '/read?userId=' + userId, {});
+export function getThreadsForPatient(patientId) {
+    return get('/messages/threads/patient/' + patientId);
 }
 
-export function getAllPatients(){
-    return get('/patients/all');
+export function getThreadsForPractitioner(practitionerId) {
+    return get('/messages/threads/practitioner/' + practitionerId);
+}
+
+export function getMessagesInThread(threadId) {
+    return get('/messages/thread/' + threadId);
 }

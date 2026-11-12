@@ -125,23 +125,23 @@ public class Mapper {
     }
 
     public static MessageDTO fromMessageToDTO(Message message) {
-        User sender = message.getSender();
-        User recipient = message.getRecipient();
-
         MessageDTO dto = new MessageDTO();
         dto.setId(message.getId());
         dto.setContent(message.getContent());
         dto.setSentAt(message.getSentAt());
-        dto.setRead(message.isRead());
-
-        dto.setSenderId(sender.getId());
-        dto.setSenderName(userName(sender));
-        dto.setSenderRole(sender.getRole());
-
-        dto.setRecipientId(recipient.getId());
-        dto.setRecipientName(userName(recipient));
-        dto.setRecipientRole(recipient.getRole());
-
+        dto.setThreadId(message.getThread().getId());
+        dto.setSenderId(message.getSender().getId());
+        dto.setSenderName(userName(message.getSender()));
+        return dto;
+    }
+    public static MessageThreadDTO fromMessageThreadToDTO(MessageThread thread) {
+        MessageThreadDTO dto = new MessageThreadDTO();
+        dto.setId(thread.getId());
+        dto.setSubject(thread.getSubject());
+        dto.setPatientId(thread.getPatient().getId());
+        dto.setPatientName(userName(thread.getPatient().getUser()));
+        dto.setPractitionerId(thread.getPractitioner().getId());
+        dto.setPractitionerName(userName(thread.getPractitioner().getUser()));
         return dto;
     }
 }
