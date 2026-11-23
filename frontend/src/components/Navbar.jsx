@@ -14,9 +14,15 @@ export default function Navbar({ user, page, setPage, onLogout }) {
         messagesClass = 'active';
     }
 
+    let searchClass = '';
+    if (page === 'search') {
+        searchClass = 'active';
+    }
+
     function goPatients() { setPage('patients'); }
     function goJournal() { setPage('journal'); }
     function goMessages() { setPage('messages'); }
+    function goSearch() { setPage('search'); }
 
     return (
         <nav className="navbar">
@@ -25,6 +31,7 @@ export default function Navbar({ user, page, setPage, onLogout }) {
                 <button type="button" className={patientsClass} onClick={goPatients}>Patienter</button>
                 <button type="button" className={journalClass} onClick={goJournal}>Skapa journal</button>
                 <button type="button" className={messagesClass} onClick={goMessages}>Meddelanden</button>
+                <button type="button" className={searchClass} onClick={goSearch}>Sök</button>
                 <button type="button" className="secondary" onClick={onLogout}>Logga ut</button>
             </div>
         </nav>

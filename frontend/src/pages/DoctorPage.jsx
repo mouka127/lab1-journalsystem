@@ -4,6 +4,7 @@ import PatientsPage from './PatientsPage';
 import PatientDetailPage from './PatientDetailPage';
 import CreateJournalPage from './CreateJournalPage';
 import MessagesPanel from '../components/MessagesPanel';
+import SearchPage from './SearchPage';
 
 export default function DoctorPage({ user, onLogout }) {
     const [page, setPage] = useState('patients');
@@ -32,6 +33,7 @@ export default function DoctorPage({ user, onLogout }) {
         content = (
             <PatientDetailPage
                 patientId={selectedPatientId}
+                practitionerId={user.practitionerId}
                 onBack={backToPatients}
                 onCreateJournal={goCreateJournal}
             />
@@ -40,6 +42,10 @@ export default function DoctorPage({ user, onLogout }) {
 
     if (page === 'journal') {
         content = <CreateJournalPage user={user} selectedPatientId={selectedPatientId} />;
+    }
+
+    if (page === 'search') {
+        content = <SearchPage user={user} onOpenPatient={openPatient} />;
     }
 
     if (page === 'messages') {

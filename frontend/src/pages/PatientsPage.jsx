@@ -18,7 +18,7 @@ export default function PatientsPage({ onOpenPatient }) {
         for (let i = 0; i < patients.length; i++) {
             const p = patients[i];
             patientItems.push(
-                <li>
+                <li key={p.patientId}>
                     <strong>{p.firstName} {p.lastName}</strong>
                     <p>Personnr: {p.personalNumber}</p>
                     <button

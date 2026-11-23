@@ -33,6 +33,20 @@ export default function MessagesPanel({ user }) {
         }
     }
 
+    async function loadThreads() {
+        try {
+            let list = [];
+            if (isPatient) {
+                list = await getThreadsForPatient(user.patientId);
+            } else {
+                list = await getThreadsForPractitioner(user.practitionerId);
+            }
+            setThreads(list);
+        } catch (err) {
+            setError('Kunde inte hämta trådar');
+        }
+    }
+
     async function openThread(threadId) {
         setSelectedThreadId(String(threadId));
         setError('');

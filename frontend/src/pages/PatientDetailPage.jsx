@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getPatientInfo } from '../api';
+import ImagePanel from '../components/ImagePanel';
 import PatientJournalView from '../components/PatientJournalView';
 
-export default function PatientDetailPage({ patientId, onBack, onCreateJournal }) {
+export default function PatientDetailPage({ patientId, practitionerId, onBack, onCreateJournal }) {
     const [patientInfo, setPatientInfo] = useState(null);
     const [error, setError] = useState('');
 
@@ -40,6 +41,7 @@ export default function PatientDetailPage({ patientId, onBack, onCreateJournal }
             {errorBox}
             {loadingBox}
             <PatientJournalView patientInfo={patientInfo} />
+            <ImagePanel patientId={patientId} practitionerId={practitionerId} canEdit={true} />
             {createButton}
         </div>
     );

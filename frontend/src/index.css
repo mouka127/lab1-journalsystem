@@ -206,6 +206,53 @@ button.active {
   background: #fafbfc;
 }
 
+.image-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.image-grid button {
+  padding: 0;
+  background: transparent;
+  border: 2px solid transparent;
+}
+
+.image-grid button.active {
+  border-color: var(--accent);
+}
+
+.image-grid img,
+.image-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.image-grid img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+
+.tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tool-row input[type="color"] {
+  width: 48px;
+  padding: 0.2rem;
+}
+
+.search-hit {
+  text-align: left;
+}
+
 @media (max-width: 700px) {
   .messages-layout {
     grid-template-columns: 1fr;

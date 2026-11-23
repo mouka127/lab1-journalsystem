@@ -20,7 +20,7 @@ export default function PatientJournalView({ patientInfo }) {
         for (let i = 0; i < conditions.length; i++) {
             const c = conditions[i];
             conditionItems.push(
-                <li>
+                <li key={c.id}>
                     <strong>{c.name}</strong>
                     <p>{c.text}</p>
                 </li>
@@ -45,7 +45,7 @@ export default function PatientJournalView({ patientInfo }) {
             }
 
             encounterItems.push(
-                <li>
+                <li key={enc.id}>
                     <strong>{enc.dateTime}</strong>
                     <p>{enc.location} {enc.organization}</p>
                     <ul className="notes">{observationItems}</ul>
