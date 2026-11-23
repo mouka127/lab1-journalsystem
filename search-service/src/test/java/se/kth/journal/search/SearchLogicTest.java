@@ -1,13 +1,6 @@
 package se.kth.journal.search;
 
 import org.junit.jupiter.api.Test;
-import se.kth.journal.search.model.Views.ConditionView;
-import se.kth.journal.search.model.Views.EncounterHit;
-import se.kth.journal.search.model.Views.EncounterView;
-import se.kth.journal.search.model.Views.ObservationView;
-import se.kth.journal.search.model.Views.PatientHit;
-import se.kth.journal.search.model.Views.PatientSummary;
-import se.kth.journal.search.model.Views.PractitionerSummary;
 
 import java.util.List;
 
