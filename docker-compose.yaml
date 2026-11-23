@@ -1,8 +1,8 @@
 services:
-  db:
+  mysql:
     image: mysql:8.4
     environment:
-      MYSQL_DATABASE: journal
+      MYSQL_DATABASE: userdb
       MYSQL_USER: journal
       MYSQL_PASSWORD: journal
       MYSQL_ROOT_PASSWORD: root
@@ -10,33 +10,86 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./deploy/init-databases.sql:/docker-entrypoint-initdb.d/01-init.sql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ujournal", "-pjournal"]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 30
 
-  backend:
-    build: ./backend
+  user-service:
+    build: ./services/user-service
     environment:
-      MYSQL_HOST: db
-      MYSQL_PORT: 3306
-      MYSQL_DATABASE: journal
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: userdb
       MYSQL_USER: journal
       MYSQL_PASSWORD: journal
-      JWT_SECRET: change-this-lab-secret-to-at-least-32-chars
-    ports:
-      - "8080:8080"
+      CLINICAL_SERVICE_URL: http://clinical-service:8080
     depends_on:
-      db:
+      mysql:
         condition: service_healthy
+
+  clinical-service:
+    build: ./services/clinical-service
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: clinicaldb
+      MYSQL_USER: journal
+      MYSQL_PASSWORD: journal
+      USER_SERVICE_URL: http://user-service:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  message-service:
+    build: ./services/message-service
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: messagedb
+      MYSQL_USER: journal
+      MYSQL_PASSWORD: journal
+      USER_SERVICE_URL: http://user-service:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  image-service:
+    build: ./image-service
+    environment:
+      DATA_DIR: /data
+      USER_SERVICE_URL: http://user-service:8080
+    volumes:
+      - image_data:/data
+    depends_on:
+      - user-service
+
+  search-service:
+    build: ./search-service
+    environment:
+      USER_SERVICE_URL: http://user-service:8080
+      CLINICAL_SERVICE_URL: http://clinical-service:8080
+    depends_on:
+      - user-service
+      - clinical-service
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - user-service
+      - clinical-service
+      - message-service
+      - image-service
+      - search-service
 
   frontend:
     build: ./frontend
     ports:
       - "3000:80"
     depends_on:
-      - backend
+      - gateway
 
 volumes:
   mysql_data:
+  image_data:

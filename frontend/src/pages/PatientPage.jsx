@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getPatientInfo } from '../api';
+import ImagePanel from '../components/ImagePanel';
 import MessagesPanel from '../components/MessagesPanel';
 import PatientJournalView from '../components/PatientJournalView';
 
@@ -49,6 +50,7 @@ export default function PatientPage({ user, onLogout }) {
                 {errorBox}
                 {loadingBox}
                 <PatientJournalView patientInfo={info} />
+                <ImagePanel patientId={user.patientId} canEdit={false} />
             </div>
         );
     }

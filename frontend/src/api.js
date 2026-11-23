@@ -77,3 +77,62 @@ export function getThreadsForPractitioner(practitionerId) {
 export function getMessagesInThread(threadId) {
     return get('/messages/thread/' + threadId);
 }
+
+function queryString(params) {
+    const search = new URLSearchParams();
+    const keys = Object.keys(params);
+    for (let i = 0; i < keys.length; i++) {
+        const value = params[keys[i]];
+        if (value !== undefined && value !== null && String(value).trim() !== '') {
+            search.set(keys[i], value);
+        }
+    }
+    const text = search.toString();
+    if (text === '') {
+        return '';
+    }
+    return '?' + text;
+}
+
+export function searchPatients(params) {
+    return get('/search/patients' + queryString(params));
+}
+
+export function searchPractitioners(name) {
+    return get('/search/practitioners' + queryString({ name: name }));
+}
+
+export function searchPractitionerPatients(practitionerId) {
+    return get('/search/practitioners/' + practitionerId + '/patients');
+}
+
+export function searchPractitionerEncounters(practitionerId, date) {
+    return get('/search/practitioners/' + practitionerId + '/encounters?date=' + encodeURIComponent(date));
+}
+
+export function listImages(patientId) {
+    return get('/images?patientId=' + patientId);
+}
+
+export function imageFileUrl(id) {
+    return API + '/images/' + id + '/file';
+}
+
+export async function uploadImage(file, patientId, practitionerId, encounterId) {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('patientId', String(patientId));
+    body.append('practitionerId', String(practitionerId));
+    if (encounterId !== undefined && encounterId !== null && encounterId !== '') {
+        body.append('encounterId', String(encounterId));
+    }
+    const res = await fetch(API + '/images', { method: 'POST', body: body });
+    if (!res.ok) {
+        throw new Error('Request failed: ' + res.status);
+    }
+    return res.json();
+}
+
+export function annotateImage(id, body) {
+    return post('/images/' + id + '/annotate', body);
+}

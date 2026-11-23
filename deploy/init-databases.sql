@@ -1,0 +1,8 @@
+CREATE DATABASE IF NOT EXISTS userdb;
+CREATE DATABASE IF NOT EXISTS clinicaldb;
+CREATE DATABASE IF NOT EXISTS messagedb;
+
+GRANT ALL PRIVILEGES ON userdb.* TO 'journal'@'%';
+GRANT ALL PRIVILEGES ON clinicaldb.* TO 'journal'@'%';
+GRANT ALL PRIVILEGES ON messagedb.* TO 'journal'@'%';
+FLUSH PRIVILEGES;
