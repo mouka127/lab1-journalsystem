@@ -15,7 +15,5 @@ public class Observation {
     @JoinColumn(name = "encounter_id")
     private Encounter encounter;
     private int patientId;
-    private String patientName;
     private int practitionerId;
-    private String practitionerName;
 }

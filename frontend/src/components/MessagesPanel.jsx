@@ -141,11 +141,7 @@ export default function MessagesPanel({ user }) {
             const t = threads[i];
 
             let title = t.subject;
-            if (isPatient) {
-                title = t.subject + ' — ' + t.practitionerName;
-            } else {
-                title = t.subject + ' — ' + t.patientName;
-            }
+            <strong>Användare {m.senderId}</strong>
 
             let btnClass = '';
             if (String(t.id) === selectedThreadId) {

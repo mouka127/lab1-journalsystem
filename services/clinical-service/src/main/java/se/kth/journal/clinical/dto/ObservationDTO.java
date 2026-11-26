@@ -6,6 +6,4 @@ import lombok.Data;
 public class ObservationDTO {
     private int id;
     private String description;
-    private String practitionerName;
-    private String patientName;
 }

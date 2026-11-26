@@ -3,7 +3,6 @@ package se.kth.journal.clinical.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import se.kth.journal.clinical.client.UserClient;
 import se.kth.journal.clinical.dto.*;
 import se.kth.journal.clinical.entity.Condition;
 import se.kth.journal.clinical.entity.Encounter;
@@ -22,21 +21,15 @@ public class ClinicalService {
     private final EncounterRepository encounterRepository;
     private final ObservationRepository observationRepository;
     private final ConditionRepository conditionRepository;
-    private final UserClient directoryClient;
 
     @Transactional
     public int createEncounter(CreateEncounterDTO dto) {
-        DirectoryPatientDTO patient = directoryClient.patient(dto.getPatientId());
-        DirectoryPractitionerDTO practitioner = directoryClient.practitioner(dto.getPractitionerId());
-
         Encounter encounter = new Encounter();
         encounter.setDateTime(LocalDateTime.now());
         encounter.setLocation(dto.getLocation());
         encounter.setOrganization(dto.getOrganization());
-        encounter.setPatientId(patient.getPatientId());
-        encounter.setPatientName(UserClient.patientName(patient));
-        encounter.setPractitionerId(practitioner.getPractitionerId());
-        encounter.setPractitionerName(UserClient.practitionerName(practitioner));
+        encounter.setPatientId(dto.getPatientId());
+        encounter.setPractitionerId(dto.getPractitionerId());
         encounterRepository.save(encounter);
         return encounter.getId();
     }
@@ -65,16 +58,12 @@ public class ClinicalService {
     @Transactional
     public int createObservation(CreateObservationDTO dto) {
         Encounter encounter = encounterRepository.findById(dto.getEncounterId()).orElseThrow();
-        DirectoryPatientDTO patient = directoryClient.patient(dto.getPatientId());
-        DirectoryPractitionerDTO practitioner = directoryClient.practitioner(dto.getPractitionerId());
 
         Observation observation = new Observation();
         observation.setDescription(dto.getText());
         observation.setEncounter(encounter);
-        observation.setPatientId(patient.getPatientId());
-        observation.setPatientName(UserClient.patientName(patient));
-        observation.setPractitionerId(practitioner.getPractitionerId());
-        observation.setPractitionerName(UserClient.practitionerName(practitioner));
+        observation.setPatientId(dto.getPatientId());
+        observation.setPractitionerId(dto.getPractitionerId());
         observationRepository.save(observation);
         return observation.getId();
     }
@@ -86,15 +75,11 @@ public class ClinicalService {
 
     @Transactional
     public int createCondition(CreateConditionDTO dto) {
-        DirectoryPatientDTO patient = directoryClient.patient(dto.getPatientId());
-        DirectoryPractitionerDTO practitioner = directoryClient.practitioner(dto.getPractitionerId());
-
         Condition condition = new Condition();
         condition.setName(dto.getName());
         condition.setText(dto.getText());
-        condition.setPatientId(patient.getPatientId());
-        condition.setPractitionerId(practitioner.getPractitionerId());
-        condition.setPractitionerName(UserClient.practitionerName(practitioner));
+        condition.setPatientId(dto.getPatientId());
+        condition.setPractitionerId(dto.getPractitionerId());
         conditionRepository.save(condition);
         return condition.getId();
     }
@@ -133,8 +118,6 @@ public class ClinicalService {
         dto.setDateTime(encounter.getDateTime());
         dto.setLocation(encounter.getLocation());
         dto.setOrganization(encounter.getOrganization());
-        dto.setPractitionerName(encounter.getPractitionerName());
-        dto.setPatientName(encounter.getPatientName());
         dto.setPatientId(encounter.getPatientId());
         dto.setPractitionerId(encounter.getPractitionerId());
 
@@ -150,8 +133,6 @@ public class ClinicalService {
         ObservationDTO dto = new ObservationDTO();
         dto.setId(observation.getId());
         dto.setDescription(observation.getDescription());
-        dto.setPractitionerName(observation.getPractitionerName());
-        dto.setPatientName(observation.getPatientName());
         return dto;
     }
 
@@ -162,7 +143,6 @@ public class ClinicalService {
         dto.setText(condition.getText());
         dto.setPatientId(condition.getPatientId());
         dto.setPractitionerId(condition.getPractitionerId());
-        dto.setPractitionerName(condition.getPractitionerName());
         return dto;
     }
 }

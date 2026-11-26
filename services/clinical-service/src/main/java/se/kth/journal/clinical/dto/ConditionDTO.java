@@ -9,5 +9,4 @@ public class ConditionDTO {
     private String text;
     private int patientId;
     private int practitionerId;
-    private String practitionerName;
 }
