@@ -46,8 +46,12 @@ export function createCondition(body) {
     return post('/conditions/new', body);
 }
 
-export function getPatientInfo(patientId) {
-    return get('/patients/' + patientId);
+export async function getPatientInfo(patientId) {
+    const patient = await get('/patients/' + patientId);
+    const journal = await get('/patients/' + patientId + '/journal');
+    patient.conditions = journal.conditions || [];
+    patient.encounters = journal.encounters || [];
+    return patient;
 }
 
 export function getAllPatients() {

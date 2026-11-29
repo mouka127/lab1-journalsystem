@@ -36,16 +36,6 @@ spec:
                   key: MYSQL_PASSWORD
             - name: CLINICAL_SERVICE_URL
               value: http://clinical-service:8080
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            failureThreshold: 30
-            periodSeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 8080
           resources:
             requests:
               memory: 384Mi
