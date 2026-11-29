@@ -93,16 +93,6 @@ spec:
                   key: MYSQL_PASSWORD
             - name: USER_SERVICE_URL
               value: http://user-service:8080
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            failureThreshold: 30
-            periodSeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 8080
           resources:
             requests:
               memory: 384Mi
@@ -160,16 +150,6 @@ spec:
                   key: MYSQL_PASSWORD
             - name: USER_SERVICE_URL
               value: http://user-service:8080
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            failureThreshold: 30
-            periodSeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 8080
           resources:
             requests:
               memory: 384Mi
