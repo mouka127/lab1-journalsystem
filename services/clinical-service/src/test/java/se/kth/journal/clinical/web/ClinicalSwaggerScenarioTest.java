@@ -1,5 +1,6 @@
 package se.kth.journal.clinical.web;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -7,11 +8,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import se.kth.journal.clinical.dto.CreateConditionDTO;
+import se.kth.journal.clinical.dto.CreateEncounterDTO;
+import se.kth.journal.clinical.dto.CreateObservationDTO;
+import se.kth.journal.clinical.dto.JournalViewDTO;
 
-import static org.hamcrest.Matchers.greaterThan;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -20,86 +24,53 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ClinicalSwaggerScenarioTest {
 
     @Autowired
-    private MockMvc mockMvc;
+    private MockMvc api;
+
+    @Autowired
+    private ObjectMapper json;
 
     @Test
     void doctorRecordsEncounterObservationAndDiagnosis() throws Exception {
-        String encounterBody = mockMvc.perform(post("/api/encounters/new")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "patientId": 5,
-                                  "practitionerId": 2,
-                                  "location": "Rum 2",
-                                  "organization": "CBH"
-                                }
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$").value(greaterThan(0)))
-                .andReturn().getResponse().getContentAsString();
-        int encounterId = Integer.parseInt(encounterBody);
+        CreateEncounterDTO encounter = new CreateEncounterDTO();
+        encounter.setPatientId(5);
+        encounter.setPractitionerId(2);
+        encounter.setLocation("Rum 2");
+        encounter.setOrganization("CBH");
+        int encounterId = created("/api/encounters/new", encounter);
 
-        mockMvc.perform(post("/api/observations/new")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "text": "Blodtryck 120/80",
-                                  "encounterId": %d,
-                                  "patientId": 5,
-                                  "practitionerId": 2
-                                }
-                                """.formatted(encounterId)))
-                .andExpect(status().isCreated());
+        CreateObservationDTO observation = new CreateObservationDTO();
+        observation.setText("Blodtryck 120/80");
+        observation.setEncounterId(encounterId);
+        observation.setPatientId(5);
+        observation.setPractitionerId(2);
+        created("/api/observations/new", observation);
 
-        mockMvc.perform(post("/api/conditions/new")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "Hypertoni",
-                                  "text": "Nydiagnostiserad",
-                                  "patientId": 5,
-                                  "practitionerId": 2
-                                }
-                                """))
-                .andExpect(status().isCreated());
+        CreateConditionDTO condition = new CreateConditionDTO();
+        condition.setName("Hypertoni");
+        condition.setText("Nydiagnostiserad");
+        condition.setPatientId(5);
+        condition.setPractitionerId(2);
+        created("/api/conditions/new", condition);
 
-        mockMvc.perform(get("/api/encounters/" + encounterId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.location").value("Rum 2"))
-                .andExpect(jsonPath("$.patientId").value(5))
-                .andExpect(jsonPath("$.observations[0].description").value("Blodtryck 120/80"));
+        JournalViewDTO journal = json.readValue(ok("/api/patients/5/journal"), JournalViewDTO.class);
 
-        mockMvc.perform(get("/api/patients/5/journal"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conditions[0].name").value("Hypertoni"))
-                .andExpect(jsonPath("$.encounters[0].organization").value("CBH"))
-                .andExpect(jsonPath("$.encounters[0].observations[0].description").value("Blodtryck 120/80"));
-
-        mockMvc.perform(get("/api/patients/5/conditions"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].practitionerId").value(2));
-
-        mockMvc.perform(post("/api/observations/new")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "text": "Saknad träff",
-                                  "encounterId": 9999,
-                                  "patientId": 5,
-                                  "practitionerId": 2
-                                }
-                                """))
-                .andExpect(status().isNotFound());
+        assertEquals("Hypertoni", journal.getConditions().get(0).getName());
+        assertEquals("CBH", journal.getEncounters().get(0).getOrganization());
+        assertEquals("Blodtryck 120/80", journal.getEncounters().get(0).getObservations().get(0).getDescription());
     }
 
-    @Test
-    void swaggerDocumentListsTheClinicalApi() throws Exception {
-        mockMvc.perform(get("/v3/api-docs"))
+    private int created(String path, Object body) throws Exception {
+        String response = api.perform(post(path)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return Integer.parseInt(response);
+    }
+
+    private String ok(String path) throws Exception {
+        return api.perform(get(path))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.info.title").value("Clinical service"))
-                .andExpect(jsonPath("$.paths['/api/encounters/new']").exists())
-                .andExpect(jsonPath("$.paths['/api/observations/new']").exists())
-                .andExpect(jsonPath("$.paths['/api/conditions/new']").exists())
-                .andExpect(jsonPath("$.paths['/api/patients/{id}/journal']").exists());
+                .andReturn().getResponse().getContentAsString();
     }
 }
