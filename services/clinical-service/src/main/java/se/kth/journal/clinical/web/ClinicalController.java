@@ -1,5 +1,7 @@
 package se.kth.journal.clinical.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,10 +15,12 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("api")
+@Tag(name = "Journal")
 public class ClinicalController {
     private final ClinicalService clinicalService;
 
     @PostMapping("/encounters/new")
+    @Operation(summary = "Skapa en träff")
     public ResponseEntity<Integer> createEncounter(@RequestBody CreateEncounterDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(clinicalService.createEncounter(dto));
     }
@@ -32,6 +36,7 @@ public class ClinicalController {
     }
 
     @PostMapping("/observations/new")
+    @Operation(summary = "Skriv en observation på en träff")
     public ResponseEntity<Integer> createObservation(@RequestBody CreateObservationDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(clinicalService.createObservation(dto));
     }
@@ -42,6 +47,7 @@ public class ClinicalController {
     }
 
     @PostMapping("/conditions/new")
+    @Operation(summary = "Fastställ en diagnos")
     public ResponseEntity<Integer> createCondition(@RequestBody CreateConditionDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(clinicalService.createCondition(dto));
     }
@@ -67,6 +73,7 @@ public class ClinicalController {
     }
 
     @GetMapping("/patients/{id}/journal")
+    @Operation(summary = "Hämta patientens journal")
     public JournalViewDTO journal(@PathVariable int id) {
         return clinicalService.journal(id);
     }

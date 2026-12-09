@@ -24,6 +24,8 @@ spec:
               value: mysql
             - name: MYSQL_DATABASE
               value: userdb
+            - name: MYSQL_PORT
+              value: "3306"
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
@@ -81,6 +83,8 @@ spec:
               value: mysql
             - name: MYSQL_DATABASE
               value: clinicaldb
+            - name: MYSQL_PORT
+              value: "3306"
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
@@ -138,6 +142,8 @@ spec:
               value: mysql
             - name: MYSQL_DATABASE
               value: messagedb
+            - name: MYSQL_PORT
+              value: "3306"
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
@@ -198,7 +204,7 @@ spec:
     spec:
       containers:
         - name: image-service
-          image: journal/image-service:1.0
+          image: journal/image-service:1.1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

@@ -122,7 +122,7 @@ export function buildSvg(width, height, strokes, texts) {
     for (let i = 0; i < texts.length; i++) {
         const item = texts[i];
         parts.push('<text x="' + item.x + '" y="' + item.y + '" fill="' + escapeXml(item.color)
-            + '" font-size="' + item.size + '" font-family="sans-serif">' + escapeXml(item.text) + '</text>');
+            + '" font-size="' + item.size + '" font-family="DejaVu Sans">' + escapeXml(item.text) + '</text>');
     }
 
     parts.push('</svg>');

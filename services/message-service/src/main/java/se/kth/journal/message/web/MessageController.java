@@ -1,5 +1,7 @@
 package se.kth.journal.message.web;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,15 +18,18 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("api/messages")
+@Tag(name = "Meddelanden")
 public class MessageController {
     private final MessagingService messagingService;
 
     @PostMapping("/threads/new")
+    @Operation(summary = "Starta en konversation")
     public ResponseEntity<Integer> createThread(@RequestBody CreateMessageThreadDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(messagingService.createThread(dto));
     }
 
     @PostMapping("/send")
+    @Operation(summary = "Skicka ett meddelande")
     public ResponseEntity<Integer> send(@RequestBody SendMessageDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(messagingService.sendMessage(dto));
     }

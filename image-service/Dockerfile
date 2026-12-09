@@ -1,4 +1,6 @@
 FROM node:22-alpine
+RUN apk add --no-cache fontconfig font-dejavu \
+    && fc-cache -f
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev

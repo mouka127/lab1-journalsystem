@@ -141,7 +141,9 @@ export default function MessagesPanel({ user }) {
             const t = threads[i];
 
             let title = t.subject;
-            <strong>Användare {m.senderId}</strong>
+            if (title === undefined || title === null || String(title).trim() === '') {
+                title = 'Tråd';
+            }
 
             let btnClass = '';
             if (String(t.id) === selectedThreadId) {
@@ -150,6 +152,7 @@ export default function MessagesPanel({ user }) {
 
             threadButtons.push(
                 <button
+                    key={t.id}
                     type="button"
                     className={btnClass}
                     onClick={function () {
@@ -170,9 +173,13 @@ export default function MessagesPanel({ user }) {
     } else {
         for (let i = 0; i < chat.length; i++) {
             const m = chat[i];
+            let senderLabel = 'Användare ' + m.senderId;
+            if (Number(m.senderId) === Number(user.userId)) {
+                senderLabel = 'Du';
+            }
             chatItems.push(
-                <div className="chat-bubble">
-                    <strong>{m.senderName}</strong>
+                <div className="chat-bubble" key={m.id}>
+                    <strong>{senderLabel}</strong>
                     <p>{m.content}</p>
                     <small>{m.sentAt}</small>
                 </div>

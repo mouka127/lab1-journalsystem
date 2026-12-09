@@ -1,0 +1,149 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Image service",
+    "version": "1.0.0",
+    "description": "Spara bilder och låt vårdpersonal rita och skriva text i dem."
+  },
+  "paths": {
+    "/api/images": {
+      "get": {
+        "tags": ["Bilder"],
+        "summary": "Lista en patients bilder",
+        "parameters": [
+          {
+            "name": "patientId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Bilderna" }
+        }
+      },
+      "post": {
+        "tags": ["Bilder"],
+        "summary": "Ladda upp en bild",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file", "patientId", "practitionerId"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "patientId": { "type": "integer" },
+                  "practitionerId": { "type": "integer" },
+                  "encounterId": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Bilden sparades" }
+        }
+      }
+    },
+    "/api/images/{id}": {
+      "get": {
+        "tags": ["Bilder"],
+        "summary": "Hämta metadata för en bild",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Metadata" }
+        }
+      }
+    },
+    "/api/images/{id}/file": {
+      "get": {
+        "tags": ["Bilder"],
+        "summary": "Hämta bildfilen",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Bilden" }
+        }
+      }
+    },
+    "/api/images/{id}/annotate": {
+      "post": {
+        "tags": ["Bilder"],
+        "summary": "Rita streck och lägg in text i bilden",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["practitionerId"],
+                "properties": {
+                  "practitionerId": { "type": "integer" },
+                  "strokes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "color": { "type": "string" },
+                        "width": { "type": "number" },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": { "type": "number" },
+                              "y": { "type": "number" }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "texts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "x": { "type": "number" },
+                        "y": { "type": "number" },
+                        "text": { "type": "string" },
+                        "color": { "type": "string" },
+                        "size": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Bilden uppdaterades" }
+        }
+      }
+    }
+  }
+}
