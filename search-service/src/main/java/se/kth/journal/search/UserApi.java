@@ -12,9 +12,9 @@ public interface UserApi {
 
     @GET
     @Path("patients/all")
-    List<PatientSummary> allPatients();
+    Uni<List<PatientSummary>> allPatients();
 
     @GET
     @Path("practitioners/all")
-    List<PractitionerSummary> allPractitioners();
+    Uni<List<PractitionerSummary>> allPractitioners();
 }

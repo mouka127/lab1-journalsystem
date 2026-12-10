@@ -12,9 +12,9 @@ public interface ClinicalApi {
 
     @GET
     @Path("conditions/all")
-    List<ClinicalCondition> allConditions();
+    Uni<List<ClinicalCondition>> allConditions();
 
     @GET
     @Path("encounters/all")
-    List<ClinicalEncounter> allEncounters();
+    Uni<List<ClinicalEncounter>> allEncounters();
 }

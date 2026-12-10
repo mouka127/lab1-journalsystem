@@ -3,6 +3,7 @@ package se.kth.journal.search;
 import io.quarkus.test.InjectMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
+import io.smallrye.mutiny.Uni;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,22 +27,22 @@ class SearchSwaggerScenarioTest {
 
     @BeforeEach
     void otherServices() {
-        when(userApi.allPatients()).thenReturn(List.of(
+        when(userApi.allPatients()).thenReturn(Uni.createFrom().item(List.of(
                 new PatientSummary(1, 10, "Ada", "Lovelace", "ada@lab.se", "18151210-1234"),
                 new PatientSummary(2, 11, "Alan", "Turing", "alan@lab.se", "19120623-9999")
-        ));
-        when(userApi.allPractitioners()).thenReturn(List.of(
+        )));
+        when(userApi.allPractitioners()).thenReturn(Uni.createFrom().item(List.of(
                 new PractitionerSummary(7, 3, "Grace", "Hopper", "Läkare", "DOCTOR")
-        ));
-        when(clinicalApi.allConditions()).thenReturn(List.of(
+        )));
+        when(clinicalApi.allConditions()).thenReturn(Uni.createFrom().item(List.of(
                 new ClinicalCondition(4, "Astma", "Ansträngningsutlöst", 1, 7),
                 new ClinicalCondition(5, "Diabetes", "Typ 2", 2, 7)
-        ));
-        when(clinicalApi.allEncounters()).thenReturn(List.of(
+        )));
+        when(clinicalApi.allEncounters()).thenReturn(Uni.createFrom().item(List.of(
                 new ClinicalEncounter(20, "2026-11-23 09:15:00", "Rum 2", "CBH", 1, 7,
                         List.of(new ClinicalObservation(1, "Kontroll av andning"))),
                 new ClinicalEncounter(21, "2026-11-22 14:00:00", "Rum 4", "CBH", 2, 7, List.of())
-        ));
+        )));
     }
 
     @Test

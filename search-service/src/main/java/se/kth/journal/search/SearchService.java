@@ -1,5 +1,6 @@
 package se.kth.journal.search;
 
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
@@ -20,43 +21,33 @@ public class SearchService {
     @RestClient
     ClinicalApi clinicalApi;
 
-    public List<PatientHit> searchPatients(String name, String condition, String personalNumber,
-                                           String email, String location, String q) {
-        List<PatientSummary> patients = userApi.allPatients();
-        List<PractitionerSummary> practitioners = userApi.allPractitioners();
-        return SearchLogic.filterPatients(
-                patients,
-                conditionViews(practitioners),
-                encounterViews(patients, practitioners),
-                name, condition, personalNumber, email, location, q
-        );
+    public Uni<List<PatientHit>> searchPatients(String name, String condition, String personalNumber,String email, String location, String q) {
+        return Uni.combine().all().unis(userApi.allPatients(), userApi.allPractitioners(), clinicalApi.allConditions(), clinicalApi.allEncounters()
+        ).with((patients, practitioners, conditions, encounters) ->
+                SearchLogic.filterPatients(patients,conditionViews(conditions, practitioners),encounterViews(encounters, patients, practitioners),name, condition, personalNumber, email, location, q));
     }
 
-    public List<PractitionerSummary> searchPractitioners(String name) {
-        return SearchLogic.filterPractitioners(userApi.allPractitioners(), name);
+    public Uni<List<PractitionerSummary>> searchPractitioners(String name) {
+        return userApi.allPractitioners()
+                .map(practitioners -> SearchLogic.filterPractitioners(practitioners, name));
     }
 
-    public List<PatientHit> patientsForPractitioner(int practitionerId) {
-        List<PatientSummary> patients = userApi.allPatients();
-        List<PractitionerSummary> practitioners = userApi.allPractitioners();
-        return SearchLogic.patientsForPractitioner(
-                practitionerId,
-                patients,
-                conditionViews(practitioners),
-                encounterViews(patients, practitioners)
-        );
+    public Uni<List<PatientHit>> patientsForPractitioner(int practitionerId) {
+        return Uni.combine().all().unis(userApi.allPatients(),userApi.allPractitioners(),clinicalApi.allConditions(),clinicalApi.allEncounters()
+        ).with((patients, practitioners, conditions, encounters) ->
+                SearchLogic.patientsForPractitioner(practitionerId,patients,conditionViews(conditions, practitioners),encounterViews(encounters, patients, practitioners)));
     }
 
-    public List<EncounterHit> encountersOnDay(int practitionerId, String date) {
-        List<PatientSummary> patients = userApi.allPatients();
-        List<PractitionerSummary> practitioners = userApi.allPractitioners();
-        return SearchLogic.encountersOnDay(practitionerId, date, encounterViews(patients, practitioners));
+    public Uni<List<EncounterHit>> encountersOnDay(int practitionerId, String date) {
+        return Uni.combine().all().unis(userApi.allPatients(),userApi.allPractitioners(),clinicalApi.allEncounters()
+        ).with((patients, practitioners, encounters) ->
+                SearchLogic.encountersOnDay(practitionerId,date,encounterViews(encounters, patients, practitioners)));
     }
 
-    private List<ConditionView> conditionViews(List<PractitionerSummary> practitioners) {
+    private List<ConditionView> conditionViews(List<ClinicalCondition> conditions,List<PractitionerSummary> practitioners) {
         Map<Integer, String> practitionerNames = practitionerNames(practitioners);
         List<ConditionView> result = new ArrayList<>();
-        for (ClinicalCondition condition : clinicalApi.allConditions()) {
+        for (ClinicalCondition condition : conditions) {
             result.add(new ConditionView(
                     condition.id(),
                     condition.name(),
@@ -69,7 +60,7 @@ public class SearchService {
         return result;
     }
 
-    private List<EncounterView> encounterViews(List<PatientSummary> patients, List<PractitionerSummary> practitioners) {
+    private List<EncounterView> encounterViews(List<ClinicalEncounter> encounters,List<PatientSummary> patients,List<PractitionerSummary> practitioners) {
         Map<Integer, String> practitionerNames = practitionerNames(practitioners);
         Map<Integer, String> patientNames = new HashMap<>();
         for (PatientSummary patient : patients) {
@@ -77,7 +68,7 @@ public class SearchService {
         }
 
         List<EncounterView> result = new ArrayList<>();
-        for (ClinicalEncounter encounter : clinicalApi.allEncounters()) {
+        for (ClinicalEncounter encounter : encounters) {
             String practitionerName = practitionerNames.getOrDefault(encounter.practitionerId(), "");
             String patientName = patientNames.getOrDefault(encounter.patientId(), "");
 
