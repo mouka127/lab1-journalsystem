@@ -1,3 +1,4 @@
+# compose file for the project
 services:
   mysql:
     image: mysql:8.4

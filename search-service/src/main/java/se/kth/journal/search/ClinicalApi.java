@@ -18,3 +18,4 @@ public interface ClinicalApi {
     @Path("encounters/all")
     Uni<List<ClinicalEncounter>> allEncounters();
 }
+

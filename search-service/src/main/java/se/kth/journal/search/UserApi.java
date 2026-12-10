@@ -18,3 +18,4 @@ public interface UserApi {
     @Path("practitioners/all")
     Uni<List<PractitionerSummary>> allPractitioners();
 }
+

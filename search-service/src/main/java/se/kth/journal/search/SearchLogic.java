@@ -212,3 +212,4 @@ public final class SearchLogic {
         return value == null || value.trim().isEmpty();
     }
 }
+
