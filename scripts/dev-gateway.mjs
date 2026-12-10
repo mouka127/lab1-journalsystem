@@ -1,3 +1,4 @@
+ // Gateway skript
 import http from 'node:http';
 
 const routes = [

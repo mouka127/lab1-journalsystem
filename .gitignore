@@ -6,3 +6,4 @@
 **/dist/
 .env
 image-service/data/
+scripts/dev-gateway.mjs
